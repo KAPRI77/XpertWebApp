@@ -1,0 +1,47 @@
+﻿@model IEnumerable<XPertWebApp.Models.AssignedCourseList>
+@{
+    ViewData["Title"] = "Student - Completed Courses";
+}
+
+<div class="container-fluid p-0">
+
+    <div class="mb-3">
+        <h1 class="h3 d-inline align-middle">@Localizer["CompletedCourses"]</h1>
+    </div>
+
+    <div class="row">
+        @foreach (var item in Model)
+        {
+            <div class="col-12 col-md-6 col-lg-3">
+                <div class="card">
+                    <div class="card-header px-4 pt-4">
+                        <h5 class="card-title mb-0">@item.CourseName</h5>
+                        <div class="badge bg-success my-2">@((Constant.CourseStatus)item.CourseStatusId)</div>
+                    </div>
+                    <div class="card-text px-4 pt-1">
+                        <p>
+                            @item.CourseDesc
+                        </p>
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-center">
+                            <button type="button" class="btn btn-primary" onclick="location.href='@Url.Action("View", "CourseDetail")/' + '@item.Id'">@Localizer["Learn"]</button>
+                        </div>
+                    </div>
+                    <ul class="list-group list-group-flush">
+                        <li class="list-group-item px-4 pb-2">
+                            <p class="mb-2 font-weight-bold">@Localizer["Progress"] <span class="float-end">@item.Percentage%</span></p>
+                            <div class="progress progress-sm">
+                                <div class="progress-bar" role="progressbar" aria-valuenow="@item.Percentage" aria-valuemin="0" aria-valuemax="100" style="width: @item.Percentage%;">
+                                </div>
+                            </div>
+                        </li>
+                    </ul>
+                    <div class="list-group-item px-4 pb-1">
+                        <p><strong>@Localizer["AssignedDate"]</strong> @item.AssignedOn</p>
+                        <p><strong>@Localizer["Subject"]</strong> @item.SubjectName</p>
+                        <p><strong>@Localizer["CompletedDate"]</strong> @item.CompletedDate</p>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>

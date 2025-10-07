@@ -1,0 +1,643 @@
+﻿@using Microsoft.AspNetCore.Http
+@inject IHttpContextAccessor Accessor
+
+
+@{
+    var displayName = Accessor.HttpContext.Session.GetString("DisplayName");
+    var roleName = Accessor.HttpContext.Session.GetString("Role");
+    // Get the current culture
+    var currentCulture = System.Globalization.CultureInfo.CurrentCulture.Name;
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="author" content="NjTech">
+    <meta name="keywords" content="xpert, become expert">
+
+    <title>@ViewData["Title"] - Xpert</title>
+
+    <link rel="preconnect" href="https://fonts.gstatic.com">
+    <link rel="shortcut icon" href="~/img/icons/icon-48x48.png" />
+
+    @* <link href="~/css/app.css" rel="stylesheet" asp-append-version="true" /> *@
+    <link href="~/css/light.css" rel="stylesheet" asp-append-version="true" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+
+    <script>
+        // Function to load profile picture from AJAX
+        function loadProfilePic() {
+            // Execute the AJAX request
+            $.ajax({
+                url: '@Url.Action("LoadProfilePic", "Profile")',
+                type: 'GET',
+                success: function (response) {
+                    if (response.imageId !== 0) {
+                        $('#imagePic').attr('src', response.imageUrl);
+                        $('#imagePic_1').attr('src', response.imageUrl);
+                    }
+                },
+                error: function (xhr, status, error) {
+                    console.error(error);
+                }
+            });
+        }
+
+        // Call the function to load profile picture
+        loadProfilePic();
+    </script>
+
+    @if (User.IsInRole(nameof(Constant.Role.SuperAdmin)))
+    {
+        <script>
+            // Function to load course count
+            function loadCourseCount() {
+                // Execute the AJAX request
+                $.ajax({
+                    url: '@Url.Action("LoadCourseCount", "Course")',
+                    type: 'POST',
+                    success: function (response) {
+                        $('#courseCount').html(response.message);
+                    },
+                    error: function (xhr, status, error) {
+                        $('#courseCount').html("0");
+                    }
+                });
+            }
+
+            function loadAdminCount() {
+                // Execute the AJAX request
+                $.ajax({
+                    url: '@Url.Action("LoadAdminCount", "AdminUser")',
+                    type: 'POST',
+                    success: function (response) {
+                        $('#adminCount').html(response.message);
+                    },
+                    error: function (xhr, status, error) {
+                        $('#adminCount').html("0");
+                    }
+                });
+            }
+
+            function loadExamCount() {
+                // Execute the AJAX request
+                $.ajax({
+                    url: '@Url.Action("LoadExamCount", "Exam")',
+                    type: 'POST',
+                    success: function (response) {
+                        $('#examCount').html(response.message);
+                    },
+                    error: function (xhr, status, error) {
+                        $('#examCount').html("0");
+                    }
+                });
+            }
+
+            // Call the loadCourseCount & loadAdminCount function initially
+            loadCourseCount();
+            loadAdminCount();
+            loadExamCount();
+
+            // Set interval to call loadCourseCount & loadAdminCount function every minute
+            setInterval(loadCourseCount, 60000); // 60000 milliseconds = 1 minute
+            setInterval(loadAdminCount, 60000); // 60000 milliseconds = 1 minute
+            setInterval(loadExamCount, 60000); // 60000 milliseconds = 1 minute
+        </script>
+    }
+
+    @if (User.IsInRole(nameof(Constant.Role.Admin)))
+    {
+        <script>
+            // Function to load course count
+            function loadCourseCount() {
+                // Execute the AJAX request
+                $.ajax({
+                    url: '@Url.Action("LoadCourseCount", "Course")',
+                    type: 'POST',
+                    success: function (response) {
+                        $('#courseCount').html(response.message);
+                    },
+                    error: function (xhr, status, error) {
+                        $('#courseCount').html("0");
+                    }
+                });
+            }
+
+            function loadExamCount() {
+                // Execute the AJAX request
+                $.ajax({
+                    url: '@Url.Action("LoadExamCount", "Exam")',
+                    type: 'POST',
+                    success: function (response) {
+                        $('#examCount').html(response.message);
+                    },
+                    error: function (xhr, status, error) {
+                        $('#examCount').html("0");
+                    }
+                });
+            }
+
+            // Call the loadCourseCount function initially
+            loadCourseCount();
+            loadExamCount();
+
+            // Set interval to call loadCourseCount function every minute
+            setInterval(loadCourseCount, 60000); // 60000 milliseconds = 1 minute
+            setInterval(loadExamCount, 60000); // 60000 milliseconds = 1 minute
+        </script>
+    }
+
+    <script>
+        // Function to load course count
+        function loadNotificationCount() {
+            // Execute the AJAX request
+            $.ajax({
+                url: '@Url.Action("GetNotificationCount", "Notification")',
+                type: 'GET',
+                success: function (response) {
+                    $('.indicator').html(response.message);
+                },
+                error: function (xhr, status, error) {
+                    $('.indicator').html("0");
+                }
+            });
+        }
+        loadNotificationCount();
+        setInterval(loadNotificationCount, 60000); // 60000 milliseconds = 1 minute
+    </script>
+</head>
+
+<body>
+    <div class="wrapper">
+        <!-- Side nav -->
+        <nav id="sidebar" class="sidebar js-sidebar">
+            <div class="sidebar-content js-simplebar">
+                <a class="sidebar-brand" href="/home">
+                    <span class="align-middle">Xpert</span>
+                </a>
+
+                <div class="sidebar-user">
+                    <div class="d-flex justify-content-center">
+                        <div class="flex-shrink-0">
+                            <img src="~/img/avatars/avatar-6.jpg" class="avatar img-fluid rounded me-1" alt="@displayName" id="imagePic" />
+                        </div>
+                        <div class="flex-grow-1 ps-2">
+                            <a class="sidebar-user-title dropdown-toggle" href="#" data-bs-toggle="dropdown">
+                                @if (string.IsNullOrEmpty(displayName))
+                                {
+                                // Session is empty, redirect to the login page
+                                    <script>window.location.href = '@Url.Action("Index", "Login")';</script>
+                                }
+                                else
+                                {
+                                    // Session contains the display name, proceed with rendering the view
+                                    @displayName
+                                }
+                            </a>
+
+                            <div class="dropdown-menu dropdown-menu-start">
+                                <a class="dropdown-item" href="/profile"><i class="align-middle me-1" data-feather="user"></i> @Localizer["Profile"]</a>
+                                <div class="dropdown-divider"></div>
+                                <a class="dropdown-item" href="/profile">
+                                    <i class="align-middle me-1" data-feather="settings"></i> @Localizer["Settings&Privacy"]
+                                </a>
+                                <a class="dropdown-item" href="/profile"><i class="align-middle me-1" data-feather="help-circle"></i> @Localizer["HelpCenter"]</a>
+                                <div class="dropdown-divider"></div>
+                                <a class="dropdown-item" asp-area="" asp-controller="Home" asp-action="Logout">@Localizer["Logout"]</a>
+                            </div>
+
+                            <div class="sidebar-user-subtitle">@roleName</div>
+                        </div>
+                    </div>
+                </div>
+                <ul class="sidebar-nav">
+                    <li class="sidebar-header">
+                        @Localizer["Pages"]
+                    </li>
+
+                    <li class="sidebar-item">
+                        <a class="sidebar-link" href="/home">
+                            <i class="align-middle" data-feather="sliders"></i> <span class="align-middle">@Localizer["Dashboard"]</span>
+                        </a>
+                    </li>
+
+                    @if (User.IsInRole(nameof(Constant.Role.SuperAdmin)) || User.IsInRole(nameof(Constant.Role.Admin)))
+                    {
+                        <li class="sidebar-header">
+                            @Localizer["Master"]
+                        </li>
+
+                        <li class="sidebar-item">
+                            <a class="sidebar-link" href="/department">
+                                <i class="align-middle" data-feather="bar-chart-2"></i> <span class="align-middle">@Localizer["Department"]</span>
+                            </a>
+                        </li>
+
+                        <li class="sidebar-item">
+                            <a class="sidebar-link" href="/subject">
+                                <i class="align-middle" data-feather="book-open"></i> <span class="align-middle">@Localizer["Subject"]</span>
+                            </a>
+                        </li>
+
+                        <li class="sidebar-item">
+                            <a class="sidebar-link" href="/teacher">
+                                <i class="align-middle" data-feather="user"></i> <span class="align-middle">@Localizer["Teacher"]</span>
+                            </a>
+                        </li>
+
+                        <li class="sidebar-item">
+                            <a class="sidebar-link" href="/adminuser">
+                                <i class="align-middle" data-feather="user"></i> <span class="align-middle">@Localizer["AdminUser"]</span>
+                            </a>
+                        </li>
+                    }
+
+                    @if (!User.IsInRole(nameof(Constant.Role.Student)))
+                    {
+                        <li class="sidebar-header">
+                            @Localizer["Academic"]
+                        </li>
+
+                        <li class="sidebar-item">
+                            <a class="sidebar-link" href="/course">
+                                <i class="align-middle" data-feather="map"></i> <span class="align-middle">@Localizer["Course"]</span>
+                            </a>
+                        </li>
+
+                        <li class="sidebar-item">
+                            <a class="sidebar-link" href="/student">
+                                <i class="align-middle" data-feather="user"></i> <span class="align-middle">@Localizer["Student"]</span>
+                            </a>
+                        </li>
+
+                        <li class="sidebar-item">
+                            <a class="sidebar-link" href="/enrollcourse">
+                                <i class="align-middle" data-feather="user"></i> <span class="align-middle">@Localizer["EnrollCourse"]</span>
+                            </a>
+                        </li>
+                    }
+
+                    @if (User.IsInRole(nameof(Constant.Role.SuperAdmin)) || User.IsInRole(nameof(Constant.Role.Admin)))
+                    {
+                        <li class="sidebar-header">
+                            @Localizer["Approve"]
+                        </li>
+
+                        <li class="sidebar-item">
+                            <a class="sidebar-link" href="/course/approvelist">
+                                <i class="align-middle" data-feather="map"></i> <span class="align-middle">@Localizer["Courses"]<span id="courseCount" class="sidebar-badge badge bg-primary"></span></span>
+                            </a>
+                        </li>
+
+                        <li class="sidebar-item">
+                            <a class="sidebar-link" href="/exam/approvelist">
+                                <i class="align-middle" data-feather="map"></i> <span class="align-middle">@Localizer["Exams"]<span id="examCount" class="sidebar-badge badge bg-primary"></span></span>
+                            </a>
+                        </li>
+
+                        @if (User.IsInRole(nameof(Constant.Role.SuperAdmin)))
+                        {
+                            <li class="sidebar-item">
+                                <a class="sidebar-link" href="/adminuser/approvelist">
+                                    <i class="align-middle" data-feather="map"></i> <span class="align-middle">@Localizer["AdminUsers"]<span id="adminCount" class="sidebar-badge badge bg-primary"></span></span>
+                                </a>
+                            </li>
+                        }
+                    }
+
+                    @if (User.IsInRole(nameof(Constant.Role.Student)))
+                    {
+                        <li class="sidebar-header">
+                            @Localizer["Courses"]
+                        </li>
+
+                        <li class="sidebar-item">
+                            <a class="sidebar-link" href="/studentcourse">
+                                <i class="align-middle" data-feather="user"></i> <span class="align-middle">@Localizer["AllCourses"]</span>
+                            </a>
+                        </li>
+
+                        <li class="sidebar-item">
+                            <a class="sidebar-link" href="/studentcourse/assigned">
+                                <i class="align-middle" data-feather="user"></i> <span class="align-middle">@Localizer["Assigned"]</span>
+                            </a>
+                        </li>
+
+                        <li class="sidebar-item">
+                            <a class="sidebar-link" href="/studentcourse/inprogress">
+                                <i class="align-middle" data-feather="user"></i> <span class="align-middle">@Localizer["InProgress"]</span>
+                            </a>
+                        </li>
+
+                        <li class="sidebar-item">
+                            <a class="sidebar-link" href="/studentcourse/completed">
+                                <i class="align-middle" data-feather="user"></i> <span class="align-middle">@Localizer["Completed"]</span>
+                            </a>
+                        </li>
+
+                        <li class="sidebar-header">
+                            @Localizer["Exam"]
+                        </li>
+
+                        <li class="sidebar-item">
+                            <a class="sidebar-link" href="/exam/select">
+                                <i class="align-middle" data-feather="user"></i> <span class="align-middle">@Localizer["Select"]</span>
+                            </a>
+                        </li>
+
+                        <li class="sidebar-item">
+                            <a class="sidebar-link" href="/exam/status">
+                                <i class="align-middle" data-feather="user"></i> <span class="align-middle">@Localizer["Status"]</span>
+                            </a>
+                        </li>
+
+                        <li class="sidebar-item">
+                            <a class="sidebar-link" href="/exam/certificate">
+                                <i class="align-middle" data-feather="user"></i> <span class="align-middle">@Localizer["Certificate"]</span>
+                            </a>
+                        </li>
+                    }
+
+
+                    @if (!User.IsInRole(nameof(Constant.Role.Student)))
+                    {
+                        <li class="sidebar-header">
+                            @Localizer["Exam"]
+                        </li>
+                        <li class="sidebar-item">
+                            <a class="sidebar-link" href="/exam">
+                                <i class="align-middle" data-feather="edit"></i> <span class="align-middle">@Localizer["Setup"]</span>
+                            </a>
+                        </li>
+                    }
+
+
+                    @if (User.IsInRole(nameof(Constant.Role.SuperAdmin)))
+                    {
+                        <li class="sidebar-header">
+                            @Localizer["Audit"]
+                        </li>
+                        <li class="sidebar-item">
+                            <a data-bs-target="#audit" data-bs-toggle="collapse" class="sidebar-link collapsed">
+                                <i class="align-middle" data-feather="eye"></i> <span class="align-middle">@Localizer["Logs"]</span>
+                            </a>
+
+                            <ul id="audit" class="sidebar-dropdown list-unstyled collapse " data-bs-parent="#sidebar">
+                                <li class="sidebar-item"><a class="sidebar-link" href="/audit/deletelog">@Localizer["Delete"]</a></li>
+                                <li class="sidebar-item"><a class="sidebar-link" href="/audit/dblog">@Localizer["Database"]</a></li>
+                            </ul>
+                        </li>
+                    }
+
+                </ul>
+            </div>
+        </nav>
+        <!--Sidenav End-->
+        <div class="main">
+            <!-- Header -->
+            <nav class="navbar navbar-expand navbar-light navbar-bg">
+                <a class="sidebar-toggle js-sidebar-toggle">
+                    <i class="hamburger align-self-center"></i>
+                </a>
+
+                <div class="navbar-collapse collapse">
+                    <ul class="navbar-nav navbar-align">
+                        <li b-s15f1i6xon="" class="nav-item dropdown">
+                            <a b-s15f1i6xon="" class="nav-link dropdown" href="https://njtechinc.com" target="_blank">
+                                <img src="https://njtechinc.com/images/logo.png" style="width: 95px;height: 24px;">
+                            </a>
+                        </li>
+                        @*  <li class="nav-item dropdown">
+                        <a class="nav-link dropdown badge bg-dark text-white ms-2" href="#" style="margin-top:10px">
+                        Spanish
+                        </a>
+                        </li> *@
+
+                        <li class="nav-item dropdown">
+                            <a class="nav-icon dropdown-toggle" href="#" id="alertsDropdown" data-bs-toggle="dropdown">
+                                <div class="position-relative">
+                                    <i class="align-middle" data-feather="bell"></i>
+                                    <span class="indicator">0</span>
+                                </div>
+                            </a>
+                            <div class="dropdown-menu dropdown-menu-lg dropdown-menu-end py-0" aria-labelledby="alertsDropdown">
+                                <div class="dropdown-menu-header">
+                                    @Localizer["TopNotifications"]
+                                </div>
+                                <div class="list-group" id="notificationList">
+                                    <!-- Notifications will be dynamically added here -->
+                                </div>
+                                @* <div class="list-group">
+                                <a href="#" class="list-group-item">
+                                <div class="row g-0 align-items-center">
+                                <div class="col-2">
+                                <i class="text-warning" data-feather="bell"></i>
+                                </div>
+                                <div class="col-10">
+                                <div class="text-dark">New course added</div>
+                                <div class="text-muted small mt-1">check under course section to access.</div>
+                                <div class="text-muted small mt-1">30m ago</div>
+                                </div>
+                                </div>
+                                </a>
+                                </div> *@
+                                <div class="dropdown-menu-footer">
+                                    <a href="/notification" class="text-muted">@Localizer["ShowAllNotifications"]</a>
+                                </div>
+                            </div>
+                        </li>
+
+                        <li class="nav-item dropdown">
+                            <a class="nav-flag dropdown-toggle" href="#" id="languageDropdown" data-bs-toggle="dropdown">
+                                <img id="imgLang" src="~/img/flags/us.png" />
+                            </a>
+                            <div class="dropdown-menu dropdown-menu-end" aria-labelledby="languageDropdown">
+                                <a class="dropdown-item" href="#" onclick="SetCulture('en')">
+                                    <img src="~/img/flags/us.png" alt="English" width="20" class="align-middle me-1" />
+                                    <span class="align-middle">English</span>
+                                </a>
+                                <a class="dropdown-item" href="#" onclick="SetCulture('es')">
+                                    <img src="~/img/flags/es.png" alt="Spanish" width="20" class="align-middle me-1" />
+                                    <span class="align-middle">Spanish</span>
+                                </a>
+                                <a class="dropdown-item" href="#" onclick="SetCulture('zh-CN')">
+                                    <img src="~/img/flags/cn.png" alt="Chinese" width="20" class="align-middle me-1" />
+                                    <span class="align-middle">Chinese</span>
+                                </a>
+                            </div>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-icon js-fullscreen d-none d-lg-block" href="#">
+                                <div class="position-relative">
+                                    <i class="align-middle" data-feather="maximize"></i>
+                                </div>
+                            </a>
+                        </li>
+
+                        <li class="nav-item dropdown">
+                            <a class="nav-icon dropdown-toggle d-inline-block d-sm-none" href="#" data-bs-toggle="dropdown">
+                                <i class="align-middle" data-feather="settings"></i>
+                            </a>
+
+                            <a class="nav-link dropdown-toggle d-none d-sm-inline-block" href="#" data-bs-toggle="dropdown">
+                                <img src="~/img/avatars/avatar-6.jpg" class="avatar img-fluid rounded" id="imagePic_1" />
+                            </a>
+                            <div class="dropdown-menu dropdown-menu-end">
+                                <a class="dropdown-item" href="/profile"><i class="align-middle me-1" data-feather="user"></i> @Localizer["Profile"]</a>
+                                <div class="dropdown-divider"></div>
+                                <a class="dropdown-item" href="/profile"><i class="align-middle me-1" data-feather="settings"></i> @Localizer["Settings&Privacy"]</a>
+                                <a class="dropdown-item" href="/profile"><i class="align-middle me-1" data-feather="help-circle"></i> @Localizer["HelpCenter"]</a>
+                                <div class="dropdown-divider"></div>
+                                <a class="dropdown-item" asp-area="" asp-controller="Home" asp-action="Logout">@Localizer["Logout"]</a>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </nav>
+            <!--Header End-->
+            <!-- Main Content -->
+            <main class="content">
+                <script src="~/js/app.js"></script>
+                @RenderBody()
+                @RenderSection("scripts", required: false)
+            </main>
+            <!--Footer-->
+            <footer class="footer">
+                <div class="container-fluid">
+                    <div class="row text-muted">
+                        <div class="col-6 text-start">
+                            <p class="mb-0">
+                                <a class="text-muted" href="https://njtechinc.com" target="_blank"><strong>NJTech</strong></a> &copy;
+                            </p>
+                        </div>
+                        <div class="col-6 text-end">
+                            <ul class="list-inline">
+                                <li class="list-inline-item">
+                                    <a class="text-muted" href="https://njtechinc.com/about_us.html" target="_blank">About us</a>
+                                </li>
+                                <li class="list-inline-item">
+                                    <a class="text-muted" href="https://njtechinc.com/contact_us.html" target="_blank">Help Center</a>
+                                </li>
+                                <li class="list-inline-item">
+                                    <a class="text-muted" href="https://njtechinc.com/services.html" target="_blank">Services</a>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </footer>
+            <!--Footer End-->
+        </div>
+    </div>
+    <script>
+        function SetCulture(culture) {
+            // Set culture using AJAX or form submission
+            // Change image source based on selected culture
+            if (culture === 'es') {
+                $('#imgLang').attr('src', '/img/flags/es.png');
+            }
+            else if (culture === 'zh-CN') {
+                $('#imgLang').attr('src', '/img/flags/cn.png');
+            }
+            else {
+                $('#imgLang').attr('src', '/img/flags/us.png');
+            }
+
+            $.ajax({
+                url: '@Url.Action("SetCulture", "Home")',
+                data: { culture: culture },
+                type: "POST",
+                success: function () {
+                    // Optionally, reload the page to reflect the new culture
+                    var url = '@Url.Action("Index", "Home", new { culture = "" })' + '@currentCulture';
+                    // Get the current URL
+                    var currentUrl = window.location.href;
+
+                    // Extract the current culture from the URL
+                    var currentCulture = currentUrl.split('/')[3]; // Assuming culture segment is the fourth segment in the URL
+
+                    // Define the new culture
+                    var newCulture = culture;
+
+                    // Replace the current culture with the new culture in the URL
+                    var newUrl = currentUrl.replace('/' + currentCulture + '/', '/' + newCulture + '/');
+
+                    // Navigate to the new URL
+                    window.location.href = newUrl;
+
+                },
+                error: function (xhr, status, error) {
+                    // Handle errors
+                    console.error(error);
+                }
+            });
+        }
+
+        $(document).ready(function () {
+            //setculture
+            // Check if the current culture is "es" (Spanish)
+            if ('@currentCulture' === 'es') {
+                // Set the src attribute of the image to the Spanish flag
+                $('#imgLang').attr('src', '/img/flags/es.png');
+            }
+            else if ('@currentCulture' === 'zh-CN') {
+                $('#imgLang').attr('src', '/img/flags/cn.png');
+            }
+
+            // Function to fetch and update notifications
+            function fetchNotifications() {
+                $.ajax({
+                    url: '@Url.Action("GetNotification", "Notification")',
+                    type: 'GET',
+                    success: function (response) {
+                        // Clear existing notifications
+                        $('#notificationList').empty();
+
+                        // Add top 3 notifications to the dropdown
+                        response.message.forEach(function (notification) {
+                            var notificationItem = `
+                                                                <a href="${notification.link}" class="list-group-item">
+                                                                    <div class="row g-0 align-items-center">
+                                                                        <div class="col-2">
+                                                                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-bell text-warning"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+                                                                        </div>
+                                                                        <div class="col-10">
+                                                                            <div class="text-dark"><strong>${notification.title}</strong></div>
+                                                                            <div class="text-muted small mt-1">${notification.description}</div>
+                                                                            <div class="text-muted small mt-1">${notification.assignedDate}</div>
+                                                                        </div>
+                                                                    </div>
+                                                                </a>
+                                                            `;
+                            $('#notificationList').append(notificationItem);
+                        });
+                    },
+                    error: function (xhr, status, error) {
+                        console.error(error);
+                    }
+                });
+            }
+
+            // Click event handler for the notification bell icon
+            $('#alertsDropdown').click(function (e) {
+                // Prevent default link behavior
+                e.preventDefault();
+
+                // Fetch and update notifications
+                fetchNotifications();
+            });
+
+            // Initial fetch of notifications on page load
+            fetchNotifications();
+        });
+
+    </script>
+</body>
+
+</html>

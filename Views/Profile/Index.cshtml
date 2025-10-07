@@ -1,0 +1,620 @@
+﻿@model XPertWebApp.Models.Profile
+
+@{
+    ViewData["Title"] = "Settings";
+}
+
+<div class="container-fluid p-0">
+
+    <h1 class="h3 mb-3">@Localizer["Settings"]</h1>
+
+    <div class="row">
+        <div class="col-md-3 col-xl-2">
+
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">@Localizer["ProfileSettings"]</h5>
+                </div>
+
+                <div class="list-group list-group-flush" role="tablist">
+                    <a class="list-group-item list-group-item-action active" data-bs-toggle="list" href="#account" role="tab" aria-selected="true" tabindex="-1">
+                        @Localizer["Account"]
+                    </a>
+                    <a class="list-group-item list-group-item-action" data-bs-toggle="list" href="#password" role="tab" aria-selected="false" tabindex="-1">
+                        @Localizer["Password"]
+                    </a>
+                    @if (User.IsInRole(nameof(Constant.Role.Teacher)) || User.IsInRole(nameof(Constant.Role.Student)))
+                    {
+                        <a class="list-group-item list-group-item-action" data-bs-toggle="list" href="#acedamic" role="tab" aria-selected="false" tabindex="-1">
+                            @Localizer["AcedamicInfo"]
+                        </a>
+                    }
+                    <a class="list-group-item list-group-item-action" data-bs-toggle="list" href="#emailnotification" role="tab" aria-selected="false" tabindex="-1">
+                        @Localizer["EmailNotifications"]
+                    </a>
+                    <a class="list-group-item list-group-item-action" data-bs-toggle="list" href="#webnotification" role="tab" aria-selected="false" tabindex="-1">
+                        @Localizer["WebNotifications"]
+                    </a>
+                    @if (User.IsInRole(nameof(Constant.Role.Student)))
+                    {
+                        <a class="list-group-item list-group-item-action" data-bs-toggle="list" href="#contactteacher" role="tab" aria-selected="false" tabindex="-1">
+                            @Localizer["ContactTeacher"]
+                        </a>
+                    }
+                    @if (User.IsInRole(nameof(Constant.Role.Teacher)) || User.IsInRole(nameof(Constant.Role.Student)))
+                    {
+                        <a class="list-group-item list-group-item-action" data-bs-toggle="list" href="#contactadmin" role="tab" aria-selected="false">
+                            @Localizer["ContactAdmin"]
+                        </a>
+                    }
+                    <a class="list-group-item list-group-item-action" data-bs-toggle="list" href="#storedata" role="tab" aria-selected="false" tabindex="-1">
+                        @Localizer["StoreDatalinks"]
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-9 col-xl-10">
+            <div class="tab-content">
+                <div class="tab-pane fade active show" id="account" role="tabpanel">
+
+                    <div class="card">
+                        <div class="card-header">
+
+                            <h5 class="card-title mb-0">@Localizer["AboutYou"]</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-8">
+                                    <div class="mb-3">
+                                        <label asp-for="Role" class="form-label"></label>
+                                        <input class="form-control" type="text" value="@Html.DisplayFor(model => model.Role)" disabled />
+                                    </div>
+                                    <div class="mb-3">
+                                        <label asp-for="Email" class="form-label"></label>
+                                        <input asp-for="Email" class="form-control" placeholder=@Html.DisplayNameFor(model => model.Email) fdprocessedid="d5b3tj" disabled>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label asp-for="DisplayName" class="form-label"></label>
+                                        <input asp-for="DisplayName" class="form-control" placeholder=@Html.DisplayNameFor(model => model.DisplayName) id="DisplayName">
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="text-center">
+                                        <img src="~/img/avatars/avatar-6.jpg" class="rounded-circle img-responsive mt-2" width="128" height="128" id="imagePreview">
+                                        <div class="mt-2">
+                                            <input type="file" name="imageFile" id="imageFile" class="form-control" accept="image/jpeg, image/png, image/gif, image/jpg">
+                                            <span id="imgFileError" class="text-danger"></span>
+                                            <input type="hidden" id="maxImgFileSize" value="2097152"> <!-- Max file size in bytes (2 MB) -->
+                                            <br />
+                                            <button type="button" id="uploadImgButton" class="btn btn-secondary">@Localizer["Upload"]</button>
+                                            <input type="hidden" id="ImageFileId" name="ImageFileId" asp-for="ImageFileId" />
+                                        </div>
+                                        <small>@Localizer["ForBestResults"]</small>
+                                    </div>
+                                </div>
+                            </div>
+                            <button type="button" class="btn btn-primary" value="SaveAboutYou" id="btnSaveAboutYou">@Localizer["SaveChanges"]</button>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="card-title mb-0">@Localizer["GeneralInfo"]</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="mb-3">
+                                <label asp-for="FirstName" class="form-label"></label>
+                                <input asp-for="FirstName" class="form-control" placeholder=@Html.DisplayNameFor(model => model.FirstName) fdprocessedid="d5b3tj">
+                            </div>
+                            <div class="mb-3">
+                                <label asp-for="LastName" class="form-label"></label>
+                                <input asp-for="LastName" class="form-control" placeholder=@Html.DisplayNameFor(model => model.LastName) fdprocessedid="d5b3tj">
+                            </div>
+                            <div class="mb-3">
+                                <label asp-for="Phone" class="form-label"></label>
+                                <input asp-for="Phone" class="form-control" placeholder=@Html.DisplayNameFor(model => model.Phone) fdprocessedid="d5b3tj">
+                            </div>
+                            <button type="button" class="btn btn-primary" value="SaveGeneralInfo" id="btnGeneralInfo">@Localizer["SaveChanges"]</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tab-pane fade" id="acedamic" role="tabpanel">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="card-title mb-0">@Localizer["AcedamicInfo"]</h5>
+                        </div>
+                        <div class="card-body">
+                            @if (User.IsInRole(nameof(Constant.Role.Teacher)))
+                            {
+                                <div class="mb-3">
+                                    <label class="form-label">@Html.DisplayNameFor(model => model.SelectedDepartmentId)</label>
+                                    <ul class="list-group list-group-scroll">
+                                        @foreach (var item in ViewBag.DepartmentList)
+                                        {
+                                            <li class="list-group-item">
+                                                @{
+                                                    bool isChecked = ViewBag.SelectedDepartmentId != null && ViewBag.SelectedDepartmentId.Contains(int.Parse(item.Value));
+                                                }
+                                                <input class="form-check-input me-1" type="checkbox" name="DepartmentId" value="@item.Value" aria-label="..." @(isChecked ? "checked" : "") disabled>
+                                                @item.Text
+                                            </li>
+                                        }
+                                    </ul>
+                                </div>
+                            }
+                            else @if (User.IsInRole(nameof(Constant.Role.Teacher)))
+                            {
+
+                            }
+                            @if (User.IsInRole(nameof(Constant.Role.Student)))
+                            {
+                                <div class="mb-3">
+                                    <label asp-for="TeacherName" class="form-label"></label>
+                                    <input asp-for="TeacherName" class="form-control" placeholder=@Html.DisplayNameFor(model => model.TeacherName) id="TeacherName1" disabled>
+                                </div>
+                            }
+
+                            @if (User.IsInRole(nameof(Constant.Role.Teacher)) || User.IsInRole(nameof(Constant.Role.Student)))
+                            {
+                                <div class="mb-3">
+                                    <label class="form-label">@Html.DisplayNameFor(model => model.SelectedSubjectId)</label>
+                                    <ul class="list-group list-group-scroll">
+                                        @foreach (var item in ViewBag.SubjectList)
+                                        {
+                                            <li class="list-group-item">
+                                                @{
+                                                    // Parse the Value and Description from the Text
+                                                    var parts = item.Text.Split('|');
+                                                    var name = parts[0];
+                                                    var description = parts.Length > 1 ? parts[1] : null;
+                                                    
+                                                    bool isChecked = ViewBag.SelectedSubjectId != null && ViewBag.SelectedSubjectId.Contains(int.Parse(item.Value));
+                                                }
+                                                <input class="form-check-input me-1" type="checkbox" name="SubjectId" value="@item.Value" aria-label="..." @(isChecked ? "checked" : "") disabled>
+                                                @name <span class="text-success" style="font-size:small">- @description</span>
+                                            </li>
+                                        }
+                                    </ul>
+                                </div>
+                            }
+                            <input type="hidden" id="SelectedSubjectId" name="SelectedSubjectId" asp-for="SelectedSubjectId" />
+                            <input type="hidden" id="SelectedDepartmentId" name="SelectedDepartmentId" asp-for="SelectedDepartmentId" />
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tab-pane fade" id="password" role="tabpanel">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title">@Localizer["Password"]</h5>
+                            <div class="mb-3">
+                                <label asp-for="CurrentPassword" class="form-label"></label>
+                                <input asp-for="CurrentPassword" type="password" class="form-control" placeholder=@Html.DisplayNameFor(model => model.CurrentPassword) fdprocessedid="d5b3tj">
+                            </div>
+                            <div class="mb-3">
+                                <label asp-for="NewPassword" class="form-label"></label>
+                                <input asp-for="NewPassword" type="password" class="form-control" placeholder=@Html.DisplayNameFor(model => model.NewPassword) fdprocessedid="d5b3tj">
+                            </div>
+                            <div class="mb-3">
+                                <label asp-for="ConfirmPassword" class="form-label"></label>
+                                <input asp-for="ConfirmPassword" type="password" class="form-control" placeholder=@Html.DisplayNameFor(model => model.ConfirmPassword) fdprocessedid="d5b3tj">
+                            </div>
+                            <button type="button" class="btn btn-primary" value="SaveNewPassword" id="btnSaveNewPassword">@Localizer["SaveChanges"]</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tab-pane fade" id="contactteacher" role="tabpanel">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title">@Localizer["ContactTeacher"]</h5>
+                            <form>
+                                <div class="mb-3">
+                                    <label asp-for="DepartmentName" class="form-label"></label>
+                                    <input asp-for="DepartmentName" class="form-control" placeholder=@Html.DisplayNameFor(model => model.DepartmentName) id="DeptName2" disabled>
+
+                                </div>
+                                <div class="mb-3">
+                                    <label asp-for="TeacherName" class="form-label"></label>
+                                    <input asp-for="TeacherName" class="form-control" placeholder=@Html.DisplayNameFor(model => model.TeacherName) id="TeacherName2" disabled>
+
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label" for="Query">@Localizer["Query"]</label>
+                                    <textarea type="text" class="form-control" id="txtquery"></textarea>
+                                </div>
+                                <button type="submit" class="btn btn-primary">@Localizer["SendQuery"]</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tab-pane fade" id="contactadmin" role="tabpanel">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title">@Localizer["ContactAdmin"]</h5>
+                            <form>
+                                <div class="mb-3">
+                                    <label asp-for="DepartmentName" class="form-label"></label>
+                                    <input asp-for="DepartmentName" class="form-control" placeholder=@Html.DisplayNameFor(model => model.DepartmentName) id="DeptName3" disabled>
+
+                                </div>
+                                <div class="mb-3">
+                                    <label asp-for="TeacherName" class="form-label"></label>
+                                    <input asp-for="TeacherName" class="form-control" placeholder=@Html.DisplayNameFor(model => model.TeacherName) id="Teachername3" disabled>
+
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label" for="Query">@Localizer["Query"]</label>
+                                    <textarea type="text" class="form-control" id="txtquery1" rows="5"></textarea>
+                                </div>
+                                <button type="submit" class="btn btn-primary">@Localizer["SendQuery"]</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tab-pane fade" id="emailnotification" role="tabpanel">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title">@Localizer["EmailNotification"]</h5>
+                            <div class="mb-3">
+                                <label asp-for="SubscribeEmail" class="form-label"></label>
+                                <input class="form-check-input me-1" type="checkbox" id="SubscribeEmail" name="SubscribeEmail" checked="@Model.SubscribeEmail">
+                            </div>
+                            <button type="button" class="btn btn-primary" value="SaveEmailNotification" id="btnSaveEmailNotification">@Localizer["SaveChanges"]</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tab-pane fade" id="webnotification" role="tabpanel">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title">@Localizer["WebNotification"]</h5>
+
+                            <div class="mb-3">
+                                <label asp-for="SubscribeWeb" class="form-label"></label>
+                                <input class="form-check-input me-1" type="checkbox" id="SubscribeWeb" name="SubscribeWeb" checked="@Model.SubscribeWeb">
+                            </div>
+                            <button type="button" class="btn btn-primary" value="SaveWeblNotification" id="btnSaveWebNotification">@Localizer["SaveChanges"]</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tab-pane fade" id="storedata" role="tabpanel">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title">@Localizer["StoreDatalinks"]</h5>
+                            <div class="mb-3">
+                                <label asp-for="StoreData" class="form-label"></label>
+                                <textarea asp-for="StoreData" class="form-control tarea-scroll" rows="6" placeholder="Input @Html.DisplayNameFor(model => model.StoreData)"></textarea>
+                            </div>
+                            <button type="button" class="btn btn-primary" value="SaveStoreData" id="btnSaveStoreData">@Localizer["SaveChanges"]</button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="sizedModalSm" tabindex="-1" style="display: none;" aria-hidden="true">
+    <div class="modal-dialog modal-sm" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><strong>@Localizer["ProfileStatus"]</strong></h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body m-3">
+                <p class="mb-0">
+
+                </p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">@Localizer["Close"]</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            var selectedSubjectIds = $("#SelectedSubjectId").val();
+            if (selectedSubjectIds && selectedSubjectIds.length > 0) {
+                selectedSubjectIds = selectedSubjectIds.split(',');
+                selectedSubjectIds.forEach(function (id) {
+                    var checkbox = document.querySelector('input[name="SubjectId"][value="' + id + '"]');
+                    if (checkbox) {
+                        checkbox.checked = true;
+                    }
+                });
+            }
+        });
+
+        document.addEventListener('DOMContentLoaded', function () {
+            var selectedDepartmentIds = $("#SelectedDepartmentId").val();
+            if (selectedDepartmentIds && selectedDepartmentIds.length > 0) {
+                selectedDepartmentIds = selectedDepartmentIds.split(',');
+                selectedDepartmentIds.forEach(function (id) {
+                    var checkbox = document.querySelector('input[name="DepartmentId"][value="' + id + '"]');
+                    if (checkbox) {
+                        checkbox.checked = true;
+                    }
+                });
+            }
+        });
+
+        document.getElementById('imageFile').addEventListener('change', function (event) {
+            var file = event.target.files[0];
+            if (file) {
+                var reader = new FileReader();
+                reader.onload = function (e) {
+                    var imagePreview = document.getElementById('imagePreview');
+                    imagePreview.src = e.target.result;
+                    //imagePreview.style.display = 'block';
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        // Function to load profile picture from AJAX
+        function loadProfilePic() {
+            // Execute the AJAX request
+            $.ajax({
+                url: '@Url.Action("LoadProfilePic", "Profile")',
+                type: 'GET',
+                success: function (response) {
+                    if (response.imageId !== 0) {
+                        $('#imagePreview').attr('src', response.imageUrl);
+                    }
+                },
+                error: function (xhr, status, error) {
+                    console.error(error);
+                }
+            });
+        }
+
+        // Call the function to load profile picture
+        loadProfilePic();
+
+
+        $(document).ready(function () {
+
+            //For Profile Pic upload
+            $('#uploadImgButton').click(function () {
+                var fileInput = document.getElementById('imageFile');
+                var imgFile = fileInput.files[0];
+                var maxFileSize = parseInt($('#maxImgFileSize').val()); // Max file size in bytes
+                var validFormats = ['image/jpeg', 'image/png', 'image/gif', 'image/jpg'];
+
+                if (imgFile) {
+                    // Check file size
+                    if (imgFile.size > maxFileSize) {
+                        $('#imgFileError').text('File size exceeds the maximum allowed size (2MB).');
+                        return;
+                    }
+
+                    // Check file format
+                    if (!validFormats.includes(imgFile.type)) {
+                        $('#imgFileError').text('Unsupported file format. Supported formats: jpeg, png, gif, jpg.');
+                        return;
+                    }
+
+                    $('#imgFileError').text('');
+
+                    // Create FormData object
+                    var formData = new FormData();
+                    formData.append('imgFile', imgFile); // Append the file to FormData
+
+                    // Perform file upload
+                    $.ajax({
+                        url: '@Url.Action("UploadImage", "Profile")',
+                        type: 'POST',
+                        data: formData,
+                        processData: false,
+                        contentType: false,
+                        success: function (response) {
+                            // Store the Image ID in a hidden field in the parent form
+                            if (response.imageId == 0) {
+                                $('#imgFileError').text('Error uploading image file');
+                                var imagePreview = document.getElementById('imagePreview');
+                                imagePreview.src = '~/img/avatars/avatar-6.jpg';
+                            }
+                            $('#ImageFileId').val(response.imageId);
+                            $('#imgFileError').text('Profile image uploaded successfully.');
+                        },
+                        error: function (xhr, status, error) {
+                            $('#imgFileError').text('Error uploading image file: ' + error);
+                        }
+                    });
+                }
+                else {
+                    $('#imgFileError').text('Please select an image file.');
+                }
+            });
+
+
+            // function for getting the values for About You and sending to controller
+            $('#btnSaveAboutYou').click(function () {
+                var displayName = $('#DisplayName').val();
+
+                // Validation: Check if name is empty
+                if (displayName.trim() === '') {
+                    $('#sizedModalSm .modal-body').html('<p class="mb-0 text-danger">@Localizer["DisplayNameCannotBeEmpty"]</p>');
+                    $('#sizedModalSm').modal('show');
+                    return;
+                }
+
+                // Perform AJAX request
+                $.ajax({
+                    url: '@Url.Action("SaveAboutYou", "Profile")',
+                    type: 'POST',
+                    data: { displayName: displayName }, // Pass multiple form data values
+                    success: function (response) {
+                        $('#sizedModalSm .modal-body').html('<p class="mb-0">' + response.message + '</p>');
+                        $('#sizedModalSm').modal('show');
+                    },
+                    error: function (xhr, status, error) {
+                        $('#sizedModalSm .modal-body').html('<p class="mb-0 text-danger">' + error + '</p>');
+                        $('#sizedModalSm').modal('show');
+                    }
+                });
+            });
+
+            // function for getting the values for GeneralInfo and sending to controller
+            $('#btnGeneralInfo').click(function () {
+                var firstName = $('#FirstName').val();
+                var lastName = $('#LastName').val();
+                var phone = $('#Phone').val();
+
+                // Validation: Check if name is empty
+                if (firstName.trim() === '') {
+                    $('#sizedModalSm .modal-body').html('<p class="mb-0 text-danger">@Localizer["First Name cannot be empty"]</p>');
+                    $('#sizedModalSm').modal('show');
+                    return;
+                }
+                if (lastName.trim() === '') {
+                    $('#sizedModalSm .modal-body').html('<p class="mb-0 text-danger">@Localizer["LastNameCannotBeEmpty"]</p>');
+                    $('#sizedModalSm').modal('show');
+                    return;
+                }
+
+                // Perform AJAX request
+                $.ajax({
+                    url: '@Url.Action("SaveGeneralInfo", "Profile")',
+                    type: 'POST',
+                    data: { firstName: firstName, lastName: lastName, phone: phone }, // Pass multiple form data values
+                    success: function (response) {
+                        $('#sizedModalSm .modal-body').html('<p class="mb-0">' + response.message + '</p>');
+                        $('#sizedModalSm').modal('show');
+                    },
+                    error: function (xhr, status, error) {
+                        $('#sizedModalSm .modal-body').html('<p class="mb-0 text-danger">' + error + '</p>');
+                        $('#sizedModalSm').modal('show');
+                    }
+                });
+            });
+
+            // function for getting the values for Save New Password and sending to controller
+            $('#btnSaveNewPassword').click(function () {
+                var currentPassword = $('#CurrentPassword').val();
+                var newPassword = $('#NewPassword').val();
+                var confirmPassword = $('#ConfirmPassword').val();
+
+                // Validation: Check if name is empty
+                if (currentPassword.trim() === '') {
+                    $('#sizedModalSm .modal-body').html('<p class="mb-0 text-danger">@Localizer["CurrentPasswordCannotBeEmpty"]</p>');
+                    $('#sizedModalSm').modal('show');
+                    return;
+                }
+                if (newPassword.trim() === '') {
+                    $('#sizedModalSm .modal-body').html('<p class="mb-0 text-danger">@Localizer["NewPasswordCannotBeEmpty"]</p>');
+                    $('#sizedModalSm').modal('show');
+                    return;
+                }
+                if (confirmPassword.trim() === '') {
+                    $('#sizedModalSm .modal-body').html('<p class="mb-0 text-danger">@Localizer["ConfirmPasswordCannotBeEmpty"]</p>');
+                    $('#sizedModalSm').modal('show');
+                    return;
+                }
+
+                if (newPassword.trim() !== confirmPassword.trim()) {
+                    $('#sizedModalSm .modal-body').html('<p class="mb-0 text-danger">@Localizer["NewPasswordAndConfirmPasswordDoesNotMatches"]</p>');
+                    $('#sizedModalSm').modal('show');
+                    return;
+                }
+                // Perform AJAX request
+                $.ajax({
+                    url: '@Url.Action("SaveNewPassword", "Profile")',
+                    type: 'POST',
+                    data: { currentPassword: currentPassword, newPassword: newPassword }, // Pass multiple form data values
+                    success: function (response) {
+                        $('#sizedModalSm .modal-body').html('<p class="mb-0">' + response.message + '</p>');
+                        $('#sizedModalSm').modal('show');
+                    },
+                    error: function (xhr, status, error) {
+                        $('#sizedModalSm .modal-body').html('<p class="mb-0 text-danger">' + error + '</p>');
+                        $('#sizedModalSm').modal('show');
+                    }
+                });
+            });
+
+            // function for getting the values for Subscribe to Email and sending to controller
+            $('#btnSaveEmailNotification').click(function () {
+                var emailCheckBox = $('#SubscribeEmail').prop('checked');
+
+                // Perform AJAX request
+                $.ajax({
+                    url: '@Url.Action("SaveEmailNotification", "Profile")',
+                    type: 'POST',
+                    data: { emailCheckBox: emailCheckBox }, // Pass multiple form data values
+                    success: function (response) {
+                        $('#sizedModalSm .modal-body').html('<p class="mb-0">' + response.message + '</p>');
+                        $('#sizedModalSm').modal('show');
+                    },
+                    error: function (xhr, status, error) {
+                        $('#sizedModalSm .modal-body').html('<p class="mb-0 text-danger">' + error + '</p>');
+                        $('#sizedModalSm').modal('show');
+                    }
+                });
+            });
+
+            // function for getting the values for Subscribe to Web and sending to controller
+            $('#btnSaveWebNotification').click(function () {
+                var webCheckBox = $('#SubscribeWeb').prop('checked');
+
+                // Perform AJAX request
+                $.ajax({
+                    url: '@Url.Action("SaveWebNotification", "Profile")',
+                    type: 'POST',
+                    data: { webCheckBox: webCheckBox }, // Pass multiple form data values
+                    success: function (response) {
+                        $('#sizedModalSm .modal-body').html('<p class="mb-0">' + response.message + '</p>');
+                        $('#sizedModalSm').modal('show');
+                    },
+                    error: function (xhr, status, error) {
+                        $('#sizedModalSm .modal-body').html('<p class="mb-0 text-danger">' + error + '</p>');
+                        $('#sizedModalSm').modal('show');
+                    }
+                });
+            });
+
+            // function for getting the values for StoreData/Link and sending to controller
+            $('#btnSaveStoreData').click(function () {
+                var storeData = $('#StoreData').val();
+
+                // Validation: Check if name is empty
+                if (storeData.trim() === '') {
+                    $('#sizedModalSm .modal-body').html('<p class="mb-0 text-danger">StoreData/Links cannot be empty.</p>');
+                    $('#sizedModalSm').modal('show');
+                    return;
+                }
+
+                // Perform AJAX request
+                $.ajax({
+                    url: '@Url.Action("SaveStoreData", "Profile")',
+                    type: 'POST',
+                    data: { storeData: storeData }, // Pass multiple form data values
+                    success: function (response) {
+                        $('#sizedModalSm .modal-body').html('<p class="mb-0">' + response.message + '</p>');
+                        $('#sizedModalSm').modal('show');
+                    },
+                    error: function (xhr, status, error) {
+                        $('#sizedModalSm .modal-body').html('<p class="mb-0 text-danger">' + error + '</p>');
+                        $('#sizedModalSm').modal('show');
+                    }
+                });
+            });
+
+
+
+        });
+    </script>
+}

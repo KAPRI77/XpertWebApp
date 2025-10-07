@@ -1,0 +1,156 @@
+﻿@model IEnumerable<XPertWebApp.Models.DeleteLog>
+
+@{
+    ViewData["Title"] = "Delete logs";
+}
+
+<div class="container-fluid p-0">
+
+    <h1 class="h3 mb-3"><strong>Delete logs</strong></h1>
+
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                </div>
+                <div class="card-body">
+                    <table id="datatables-reponsive" class="table table-striped" style="width:100%">
+                        <thead>
+                            <tr>
+                                <th>@Html.DisplayNameFor(model => model.ModuleName)</th>
+                                <th>@Html.DisplayNameFor(model => model.Reason)</th>
+                                <th>@Html.DisplayNameFor(model => model.DeletedBy)</th>
+                                <th>@Html.DisplayNameFor(model => model.DeletedDate)</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model)
+                            {
+                                <tr>
+                                    <td> @Html.DisplayFor(modelItem => item.ModuleName)</td>
+                                    <td> @Html.DisplayFor(modelItem => item.Reason)</td>
+                                    <td> @Html.DisplayFor(modelItem => item.DeletedBy)</td>
+                                    <td> @Html.DisplayFor(modelItem => item.DeletedDate)</td>
+                                    <td>
+                                        <a class="aShowlog text-primary" data-id="@item.Id">View</a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="sizedModalMd" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-md" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Log details</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body m-3">
+                <p class="mb-0">
+
+                </p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+
+    <script src="~/js/datatables.js"></script>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            // Get the user's language preference
+            var userLanguage = extractLanguageFromUrl();
+
+            // Define language settings based on user's language preference
+            var languageSettings = {};
+            if (userLanguage === 'es') { // Spanish language preference
+                languageSettings = {
+                    "search": "Buscar:",
+                    "paginate": {
+                        "previous": "Anterior",
+                        "next": "Siguiente",
+                        "showing": "Mostrando"
+                    },
+                    "info": "Mostrando _START_ a _END_ de _TOTAL_ registros",
+                    "lengthMenu": "Mostrar _MENU_ registros"
+                };
+            } else { // Default or other language preference (e.g., English)
+                // Default language settings
+            }
+
+            // Datatables Responsive
+            $("#datatables-reponsive").DataTable({
+                responsive: true,
+                order: [[3, 'desc']],
+                language: languageSettings // Pass the language settings to the DataTable
+            });
+        });
+
+
+        // Function to extract language code from URL
+        function extractLanguageFromUrl() {
+            // Get the current URL
+            var url = window.location.href;
+            // Split the URL by '/' and get the second segment
+            var segments = url.split('/');
+            if (segments.length >= 2) {
+                // The language code is the second segment
+                return segments[3];
+            }
+            // Default to 'en' if no language code is found
+            return 'en';
+        }
+
+        $('.aShowlog').click(function (e) {
+            // Prevent the default action of the link
+            e.preventDefault();
+
+            // Get the Id value from the data attribute
+            var id = $(this).data('id');
+
+            // Make an AJAX call to the server
+            $.ajax({
+                url: '/Audit/Getlog',
+                type: 'GET',
+                data: { id: id },
+                success: function (response) {
+                    // Handle the response from the server
+                    var messageData = JSON.parse(response.message);
+
+                    // Create labels for the first six fields and append them to the modal body
+                    var modalContent = '';
+                    var count = 0;
+                    for (var key in messageData) {
+                        if (count >= 6) {
+                            break; // Limit to the first six key-value pairs
+                        }
+                        modalContent += '<div class="mb-3"><label><strong>' + key + ': </strong></label><span>' + messageData[key] + '</span></div>';
+                        count++;
+                    }
+
+                    // Display the response in a modal
+                    $('#sizedModalMd .modal-body').html('<p class="mb-0 text-danger">' + modalContent + '</p>');
+                    $('#sizedModalMd').modal('show');
+                },
+                error: function (xhr, status, error) {
+                    // Handle errors
+                    $('#sizedModalMd .modal-body').html('<p class="mb-0 text-danger">' + error + '</p>');
+                    $('#sizedModalMd').modal('show');
+                }
+            });
+
+        });
+    </script>
+}

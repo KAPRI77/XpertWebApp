@@ -1,0 +1,100 @@
+﻿@model XPertWebApp.Models.AssignCourse
+
+@if (Model.StudentAssignedCourseList != null)
+{
+    @if (Model.StudentAssignedCourseList.Count > 0)
+    {
+        <div class="table-responsive">
+            <table class="table mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col">@Localizer["CourseId"]</th>
+                        <th scope="col">@Localizer["CourseName"]</th>
+                        <th scope="col">@Localizer["AssignedOn"]</th>
+                        <th scope="col">@Localizer["Status"]</th>
+                        <th scope="col">@Localizer["ActiveDays"]</th>
+                        <th scope="col">@Localizer["CompletedDate"]</th>
+                        <th scope="col">@Localizer["Action"]</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.StudentAssignedCourseList)
+                    {
+                        <tr>
+                            <td><a href="@Url.Action("Details", "Course", new { id = @item.CId })" target="_blank">@item.CourseId</a></td>
+                            <td>@item.CourseName</td>
+                            <td>@item.AssignedOn</td>
+                            @if (item.CourseStatusId != (int)Constant.CourseStatus.Complete)
+                            {
+                                <td><span class="badge bg-warning">@((Constant.CourseStatus)item.CourseStatusId)</span></td>
+                            }
+                            else
+                            {
+                                <td><span class="badge bg-success">@((Constant.CourseStatus)item.CourseStatusId)</span></td>
+                            }
+
+                            @if (item.CourseStatusId != (int)Constant.CourseStatus.Complete)
+                            {
+                                <td>@item.ActiveDays</td>
+                            }
+                            else
+                            {
+                                <td></td>
+                            }
+                            <td>@item.CompletedDate</td>
+                            <td>
+                                @if ((item.CourseStatusId == (int)Constant.CourseStatus.InProgress) || (item.CourseStatusId == (int)Constant.CourseStatus.Pending))
+                                {
+                                    <a class="aMail" data-id="@item.StudentCourseId">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-mail align-middle"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+                                    </a>
+                                }
+                                @if (item.CourseStatusId == (int)Constant.CourseStatus.Pending)
+                                {
+                                    <a class="aDelete" data-id="@item.StudentCourseId">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-delete align-middle"><path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"></path><line x1="18" y1="9" x2="12" y2="15"></line><line x1="12" y1="9" x2="18" y2="15"></line></svg>
+                                    </a>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    else
+    {
+        <br /><p class="text-danger">No course exist for the student.</p>
+    }
+}
+else
+{
+    <p class="text-danger">No course exist for the student.</p>
+}
+
+
+<div class="modal fade" id="sizedModalSm1" tabindex="-1" style="display: none;" aria-hidden="true">
+    <div class="modal-dialog modal-sm1" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><strong>Enroll Course</strong></h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body m-3">
+                <p class="mb-0">
+
+                </p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    $(document).ready(function () {
+
+    });
+</script>
+

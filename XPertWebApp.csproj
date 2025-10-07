@@ -1,0 +1,93 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Platforms>AnyCPU;x64;x86</Platforms>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="wwwroot\src\js\app.js" />
+    <None Include="wwwroot\src\js\modules\bootstrap.js" />
+    <None Include="wwwroot\src\js\modules\chartjs.js" />
+    <None Include="wwwroot\src\js\modules\feather.js" />
+    <None Include="wwwroot\src\js\modules\flatpickr.js" />
+    <None Include="wwwroot\src\js\modules\sidebar.js" />
+    <None Include="wwwroot\src\js\modules\theme.js" />
+    <None Include="wwwroot\src\js\modules\vector-maps.js" />
+    <None Include="wwwroot\src\scss\1-variables\_app.scss" />
+    <None Include="wwwroot\src\scss\2-mixins\_button.scss" />
+    <None Include="wwwroot\src\scss\3-components\_avatar.scss" />
+    <None Include="wwwroot\src\scss\3-components\_buttons.scss" />
+    <None Include="wwwroot\src\scss\3-components\_card.scss" />
+    <None Include="wwwroot\src\scss\3-components\_chart.scss" />
+    <None Include="wwwroot\src\scss\3-components\_content.scss" />
+    <None Include="wwwroot\src\scss\3-components\_dropdown.scss" />
+    <None Include="wwwroot\src\scss\3-components\_feather.scss" />
+    <None Include="wwwroot\src\scss\3-components\_footer.scss" />
+    <None Include="wwwroot\src\scss\3-components\_hamburger.scss" />
+    <None Include="wwwroot\src\scss\3-components\_list-group.scss" />
+    <None Include="wwwroot\src\scss\3-components\_main.scss" />
+    <None Include="wwwroot\src\scss\3-components\_navbar.scss" />
+    <None Include="wwwroot\src\scss\3-components\_reboot.scss" />
+    <None Include="wwwroot\src\scss\3-components\_sidebar.scss" />
+    <None Include="wwwroot\src\scss\3-components\_sizing.scss" />
+    <None Include="wwwroot\src\scss\3-components\_stat.scss" />
+    <None Include="wwwroot\src\scss\3-components\_tables.scss" />
+    <None Include="wwwroot\src\scss\3-components\_type.scss" />
+    <None Include="wwwroot\src\scss\3-components\_wrapper.scss" />
+    <None Include="wwwroot\src\scss\4-utilities\_cursors.scss" />
+    <None Include="wwwroot\src\scss\5-vendor\_flatpickr.scss" />
+    <None Include="wwwroot\src\scss\5-vendor\_modal.scss" />
+    <None Include="wwwroot\src\scss\5-vendor\_simplebar.scss" />
+    <None Include="wwwroot\src\scss\app.scss" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore" Version="8.0.1" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.InMemory" Version="8.0.1" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="8.0.1" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="8.0.1">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+    <PackageReference Include="Microsoft.VisualStudio.Web.CodeGeneration.Design" Version="8.0.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Update="Views\Student\Create.cshtml">
+      <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </Content>
+    <Content Update="Views\Student\Delete.cshtml">
+      <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </Content>
+    <Content Update="Views\Student\Details.cshtml">
+      <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </Content>
+    <Content Update="Views\Student\Edit.cshtml">
+      <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </Content>
+    <Content Update="Views\Student\Index.cshtml">
+      <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </Content>
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Update="Resources\Models\User.en.resx">
+      <Generator>PublicResXFileCodeGenerator</Generator>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Resources\Models\User.es.resx">
+      <Generator>PublicResXFileCodeGenerator</Generator>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Resources\Views\Home\Index.en.resx">
+      <Generator></Generator>
+    </EmbeddedResource>
+  </ItemGroup>
+
+</Project>

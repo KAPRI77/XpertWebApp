@@ -1,0 +1,62 @@
+﻿@model XPertWebApp.Models.User
+
+@{
+    ViewData["Title"] = "Approve Admin user";
+}
+
+<div class="container-fluid p-0">
+    <h1 class="h3 mb-3"><strong>@Localizer["ApproveAdminUsers"]</strong></h1>
+    <form asp-action="Approve">
+        <div class="row">
+            <div class="col-12 col-xl-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="card-title">@Localizer["ApproveAdminUserForm"]</h5>
+                        <h6 class="card-subtitle text-muted">@Localizer["ToApproveAdminUser"]</h6>
+                    </div>
+                    <div class="card-body">
+                        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                        <input type="hidden" asp-for="Id" />
+                        <div class="mb-3">
+                            <label asp-for="FirstName" class="form-label"></label>
+                            <input asp-for="FirstName" class="form-control" placeholder="@Localizer["Input"] @Html.DisplayNameFor(model => model.LastName)" fdprocessedid="d5b3tj">
+                            <span asp-validation-for="FirstName" class="text-danger"></span>
+                        </div>
+                        <div class="mb-3">
+                            <label asp-for="LastName" class="form-label"></label>
+                            <input asp-for="LastName" class="form-control" placeholder="@Localizer["Input"] @Html.DisplayNameFor(model => model.LastName)" fdprocessedid="d5b3tj">
+                            <span asp-validation-for="LastName" class="text-danger"></span>
+                        </div>
+                        <div class="mb-3">
+                            <label asp-for="DisplayName" class="form-label"></label>
+                            <input asp-for="DisplayName" class="form-control" placeholder="@Localizer["Input"] @Html.DisplayNameFor(model => model.DisplayName)" fdprocessedid="d5b3tj">
+                            <span asp-validation-for="DisplayName" class="text-danger"></span>
+                        </div>
+                        <div class="mb-3">
+                            <label asp-for="Email" class="form-label"></label>
+                            <input asp-for="Email" class="form-control" placeholder="@Localizer["Input"] @Html.DisplayNameFor(model => model.Email)" fdprocessedid="d5b3tj">
+                            <span asp-validation-for="Email" class="text-danger"></span>
+                        </div>
+                        <div class="mb-3">
+                            <label asp-for="Phone" class="form-label"></label>
+                            <input asp-for="Phone" class="form-control" placeholder="@Localizer["Input"] @Html.DisplayNameFor(model => model.Phone)" fdprocessedid="d5b3tj">
+                            <span asp-validation-for="Phone" class="text-danger"></span>
+                        </div>
+                        <div class="mb-3">
+                            <label asp-for="Active" class="form-label"></label><br />
+                            <label class="switch"><input type="checkbox" asp-for="Active"><span class="slider round"></span></label>
+                        </div>
+                        <input class="btn btn-primary me-md-2" type="submit" value="@Localizer["Approve"]" />
+                        <button class="btn btn-primary" type="button" onclick="location.href='@Url.Action("ApproveList", "AdminUser")'">@Localizer["Cancel"]</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

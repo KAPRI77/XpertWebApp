@@ -1,0 +1,138 @@
+﻿@model XPertWebApp.Models.StudentUser
+
+@{
+    ViewData["Title"] = "Delete Student";
+}
+
+<div class="container-fluid p-0">
+    <h1 class="h3 mb-3"><strong>@Localizer["DeleteStudent"]</strong></h1>
+    <div class="row">
+        <div class="col-12 col-xl-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title">@Localizer["StudentForm"]</h5>
+                    <h6 class="card-subtitle text-muted"><strong class="text-danger">@Localizer["DeleteThisStudent"]</strong></h6>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label asp-for="User.FirstName" class="form-label"></label>
+                        <input asp-for="User.FirstName" class="form-control" placeholder="@Localizer["DisabledInput"]" disabled>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="User.LastName" class="form-label"></label>
+                        <input asp-for="User.LastName" class="form-control" placeholder="@Localizer["DisabledInput"]" disabled>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="User.DisplayName" class="form-label"></label>
+                        <input asp-for="User.DisplayName" class="form-control" placeholder="@Localizer["DisabledInput"]" disabled>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="User.Email" class="form-label"></label>
+                        <input asp-for="User.Email" class="form-control" placeholder="@Localizer["DisabledInput"]" disabled>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="User.Phone" class="form-label"></label>
+                        <input asp-for="User.Phone" class="form-control" placeholder="@Localizer["DisabledInput"]" disabled>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="User.Active" class="form-label"></label><br />
+                        <label class="form-label">@Html.DisplayFor(model => model.User.Active)</label>
+                    </div>
+                  @*   <form asp-action="Delete">
+                        <input type="hidden" asp-for="User.Id" />
+                        <input class="btn btn-danger me-md-2" type="submit" value="Delete" />
+                        <button class="btn btn-primary" type="button" onclick="location.href='@Url.Action("Index", "Student")'">Cancel</button>
+                        <input type="hidden" id="SelectedSubjectId" name="SelectedSubjectId" asp-for="SelectedSubjectId" />
+                    </form> *@
+                    <form asp-action="Delete" asp-route-id="@Model.User.Id" method="post">
+                        <div class="mb-3">
+                            <label class="form-label">@Localizer["ReasonForDeletion"]</label>
+                            <textarea class="form-control" name="DeletionReason" placeholder="@Localizer["EnterReason"]" required maxlength="64"></textarea>
+                            <!-- Add the 'required' attribute for client-side validation -->
+                            <span asp-validation-for="User.DeletionReason" class="text-danger"></span>
+                            <!-- Display validation error message -->
+                        </div>
+                        <input class="btn btn-danger me-md-2" type="submit" value="@Localizer["Delete"]" />
+                        <button class="btn btn-primary" type="button" onclick="location.href='@Url.Action("Index", "Student")'">@Localizer["Cancel"]</button>
+                    </form>
+                    <input type="hidden" id="SelectedSubjectId" name="SelectedSubjectId" asp-for="SelectedSubjectId" />
+                    <input type="hidden" id="SelectedDepartmentId" name="SelectedDepartmentId" asp-for="SelectedDepartmentId" />
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-xl-6">
+            <div class="card">
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label class="form-label">@Html.DisplayNameFor(model => model.SelectedTeachertId)</label>
+                        <select asp-for="SelectedTeachertId" class="form-select" asp-items="ViewBag.TeacherList" disabled>
+                            <option value="0">Select</option>
+                        </select>
+                        <span asp-validation-for="SelectedTeachertId" class="text-danger"></span>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">@Html.DisplayNameFor(model => model.SelectedDepartmentId)</label>
+                        <select asp-for="SelectedDepartmentId" class="form-select" asp-items="ViewBag.DepartmentList" disabled>
+                            <option value="0">Select</option>
+                        </select>
+                        <span asp-validation-for="SelectedDepartmentId" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">@Html.DisplayNameFor(model => model.SelectedSubjectId)</label>
+                        <ul class="list-group list-group-scroll">
+                            @foreach (var item in ViewBag.SubjectList)
+                            {
+                                <li class="list-group-item">
+                                    @{
+                                        bool isChecked = ViewBag.SelectedSubjectId != null && ViewBag.SelectedSubjectId.Contains(int.Parse(item.Value));
+                                    }
+                                    <input class="form-check-input me-1" type="checkbox" name="SubjectId" value="@item.Value" aria-label="..." @(isChecked ? "checked" : "") disabled>
+                                    @item.Text
+                                </li>
+                            }
+                        </ul>
+                        <span asp-validation-for="SelectedSubjectId" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="User.CreatedBy" class="form-label"></label>
+                        <input value="@(ViewBag.CreatedByName)" class="form-control" placeholder="@Localizer["DisabledInput"]" disabled>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="User.CreatedDate" class="form-label"></label>
+                        <input asp-for="User.CreatedDate" class="form-control" placeholder="@Localizer["DisabledInput"]" disabled>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="User.ModifiedBy" class="form-label"></label>
+                        <input value="@(ViewBag.ModifiedByName)" class="form-control" placeholder="@Localizer["NoData"]" disabled>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="User.ModifiedDate" class="form-label"></label>
+                        <input asp-for="User.ModifiedDate" class="form-control" placeholder="@Localizer["NoData"]" disabled>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            var selectedSubjectIds = $("#SelectedSubjectId").val();
+            if (selectedSubjectIds && selectedSubjectIds.length > 0) {
+                selectedSubjectIds = selectedSubjectIds.split(',');
+                selectedSubjectIds.forEach(function (id) {
+                    var checkbox = document.querySelector('input[name="SubjectId"][value="' + id + '"]');
+                    if (checkbox) {
+                        checkbox.checked = true;
+                    }
+                });
+            }
+        });
+    </script>
+}

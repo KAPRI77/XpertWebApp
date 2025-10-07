@@ -1,0 +1,300 @@
+﻿@model XPertWebApp.Models.AssignCourse
+
+@{
+    ViewData["Title"] = "Enroll";
+}
+
+<div class="container-fluid p-0">
+    <h1 class="h3 mb-3"><strong>@Localizer["AssignCourse&ViewStatus"]</strong></h1>
+    <div class="row">
+        <div class="col-12 col-xl-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title">@Localizer["StudentDetails"]</h5>
+                    <h6 class="card-subtitle text-muted">@Localizer["PrePopulatedStudentDataToAssignACourse"] </h6>
+                </div>
+                <div class="card-body">
+                    <input type="hidden" asp-for="Id" id="studentId" />
+                    <div class="mb-3">
+                        <label asp-for="FirstName" class="form-label"></label>
+                        <input asp-for="FirstName" class="form-control" placeholder="@Localizer["DisabledInput"]" disabled>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="LastName" class="form-label"></label>
+                        <input asp-for="LastName" class="form-control" placeholder="@Localizer["DisabledInput"]" disabled>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="DepartmentName" class="form-label"></label>
+                        <input asp-for="DepartmentName" class="form-control" placeholder="@Localizer["DisabledInput"]" disabled>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="TeacherName" class="form-label"></label>
+                        <input asp-for="TeacherName" class="form-control" placeholder="@Localizer["DisabledInput"]" disabled>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-xl-6">
+            <div class="card">
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label class="form-label">@Html.DisplayNameFor(model => model.SelectedSubjectId)</label>
+                        <select class="form-select mb-3" id="SubjectId" name="SubjectId">
+                            <option selected="0">Select</option>
+                            @foreach (var item in ViewBag.SubjectList)
+                            {
+                                <option value="@item.Value">@item.Text</option>
+                            }
+                        </select>
+                        <span asp-validation-for="SelectedSubjectId" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">@Html.DisplayNameFor(model => model.SelectedCourseId)</label>
+                        <div id="courseListContainer" class="course-list-scroll">
+                            @await Html.PartialAsync("_CourseList", Model)
+                        </div>
+                        <span asp-validation-for="SelectedCourseId" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <br />
+                        <input type="button" class="btn btn-primary" value="@Localizer["Assign"]" id="btnAssign" />
+                        <button class="btn btn-primary" type="button" onclick="location.href='@Url.Action("Index", "EnrollCourse")'">@Localizer["Cancel"]</button>
+                        <input type="hidden" id="DepartmentId" name="DepartmentId" asp-for="DepartmentId" />
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title">@Localizer["CourselearningStatus"]</h5>
+                    <h6 class="card-subtitle text-muted">
+                        @Localizer["SendReminderEmail"]
+                    </h6>
+                    <div id="studentCourseListContainer" class="course-list-scroll">
+                        @await Html.PartialAsync("_StudentCourseList", Model)
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title">@Localizer["Examstatus"]</h5>
+                    <h6 class="card-subtitle text-muted">
+                        @Localizer["StudentExamStatusSendReminder"]
+                    </h6>
+                    <div id="studentExamListContainer" class="course-list-scroll">
+                        @await Html.PartialAsync("_StudentExamStatus", Model)
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<div class="modal fade" id="sizedModalSm" tabindex="-1" style="display: none;" aria-hidden="true">
+    <div class="modal-dialog modal-sm" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><strong>@Localizer["EnrollCourse"]</strong></h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body m-3">
+                <p class="mb-0">
+
+                </p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+    <script>
+        $(document).ready(function () {
+            LoadStudentCourseList($('#studentId').val()); // Load student assigned courses on page load
+            LoadStudentExamList($('#studentId').val());// Load student assigned exams on page load
+            $('#SubjectId').change(function () {
+                LoadCourse($(this).val());
+            });
+
+            function LoadCourse(subjectId) {
+                var deptId = $("#DepartmentId").val();
+                var studentId = $("#studentId").val();
+                $.ajax({
+                    url: '@Url.Action("RenderCourseList", "EnrollCourse")',
+                    type: 'GET',
+                    data: { studentId: studentId, deptId: deptId, subjectId: subjectId },
+                    success: function (response) {
+                        $('#courseListContainer').html(response);
+                    },
+                    error: function (xhr, status, error) {
+                        console.error(xhr.responseText);
+                    }
+                });
+            }
+
+            function LoadStudentCourseList(studentId) {
+                $.ajax({
+                    url: '@Url.Action("RenderStudentCourseList", "EnrollCourse")',
+                    type: 'GET',
+                    data: { studentId: studentId },
+                    success: function (response) {
+                        $('#studentCourseListContainer').html(response);
+                    },
+                    error: function (xhr, status, error) {
+                        console.error(xhr.responseText);
+                    }
+                });
+            }
+
+            function LoadStudentExamList(studentId) {
+                $.ajax({
+                    url: '@Url.Action("RenderStudentExamList", "EnrollCourse")',
+                    type: 'GET',
+                    data: { studentId: studentId },
+                    success: function (response) {
+                        $('#studentExamListContainer').html(response);
+                    },
+                    error: function (xhr, status, error) {
+                        console.error(xhr.responseText);
+                    }
+                });
+            }
+
+            $('#btnAssign').click(function () {
+
+                var selectedSubject = $('#SubjectId').val();
+                var selectedCourses = $('#SelectedCourseId').val();
+
+                // Validation: Check if name is empty
+                if (selectedSubject === 'Select') {
+                    $('#sizedModalSm .modal-body').html('<p class="mb-0 text-danger">Select a subject.</p>');
+                    $('#sizedModalSm').modal('show');
+                    return;
+                }
+
+                if (selectedCourses.trim() === '') {
+                    $('#sizedModalSm .modal-body').html('<p class="mb-0 text-danger">Select at least one course.</p>');
+                    $('#sizedModalSm').modal('show');
+                    return;
+                }
+
+                var studentId = $("#studentId").val();
+                var selectedCourseIds = $("#SelectedCourseId").val();
+
+                // Perform AJAX request
+                $.ajax({
+                    url: '@Url.Action("SaveEnrollCourse", "EnrollCourse")',
+                    type: 'POST',
+                    data: { studentId: studentId, selectedCourseIds: selectedCourseIds }, // Pass multiple form data values
+                    success: function (response) {
+                        LoadCourse($('#SubjectId').val());
+                        LoadStudentCourseList($('#studentId').val());
+                        $('#sizedModalSm .modal-body').html('<p class="mb-0">' + response.message + '</p>');
+                        $('#sizedModalSm').modal('show');
+                    },
+                    error: function (xhr, status, error) {
+                        $('#sizedModalSm .modal-body').html('<p class="mb-0 text-danger">' + error + '</p>');
+                        $('#sizedModalSm').modal('show');
+                    }
+                });
+            });
+
+            $(document).on("click", ".aDelete", function (e) {
+                e.preventDefault(); // Prevent the default action of the link (e.g., navigating to a new page)
+
+                // Get the ID value from the data-id attribute of the clicked element
+                var id = $(this).data("id");
+
+                // Your AJAX call
+                $.ajax({
+                    url: '@Url.Action("DeleteEnrollCourse", "EnrollCourse")',
+                    type: "POST", // or "POST", depending on your needs
+                    dataType: "json", // or "html", "xml", etc.
+                    data: { id: id }, // Pass the ID value as a parameter in the AJAX request
+                    success: function (data) {
+                        // Handle the success response from the server
+                        $('#sizedModalSm .modal-body').html('<p class="mb-0">' + data.message + '</p>');
+                        $('#sizedModalSm').modal('show');
+                        LoadStudentCourseList($('#studentId').val());
+                        $('#SubjectId').val('Select');
+                    },
+                    error: function (xhr, status, error) {
+                        // Handle any errors that occur during the AJAX request
+                        $('#sizedModalSm .modal-body').html('<p class="mb-0 text-danger">' + error + '</p>');
+                        $('#sizedModalSm').modal('show');
+                    }
+                });
+            });
+
+            $(document).on("click", ".aMail", function (e) {
+                e.preventDefault(); // Prevent the default action of the link (e.g., navigating to a new page)
+
+                // Get the ID value from the data-id attribute of the clicked element
+                var id = $(this).data("id");
+
+                // Your AJAX call
+                $.ajax({
+                    url: '@Url.Action("SendReminderMail", "EnrollCourse")',
+                    type: "POST", // or "POST", depending on your needs
+                    dataType: "json", // or "html", "xml", etc.
+                    data: { id: id }, // Pass the ID value as a parameter in the AJAX request
+                    success: function (data) {
+                        // Handle the success response from the server
+                        $('#sizedModalSm .modal-body').html('<p class="mb-0">' + data.message + '</p>');
+                        $('#sizedModalSm').modal('show');
+                    },
+                    error: function (xhr, status, error) {
+                        // Handle any errors that occur during the AJAX request
+                        $('#sizedModalSm .modal-body').html('<p class="mb-0 text-danger">' + error + '</p>');
+                        $('#sizedModalSm').modal('show');
+                    }
+                });
+            });
+
+        });
+
+        $(document).on("click", ".examMail", function (e) {
+            e.preventDefault(); // Prevent the default action of the link (e.g., navigating to a new page)
+
+            // Get the ID value from the data-id attribute of the clicked element
+            var id = $(this).data("id");
+            var studentId = $("#studentId").val();
+
+            // Your AJAX call
+            $.ajax({
+                url: '@Url.Action("SendExamReminderMail", "EnrollCourse")',
+                type: "POST", // or "POST", depending on your needs
+                dataType: "json", // or "html", "xml", etc.
+                data: { id: id, studentId, studentId }, // Pass the ID value as a parameter in the AJAX request
+                success: function (data) {
+                    // Handle the success response from the server
+                    $('#sizedModalSm .modal-body').html('<p class="mb-0">' + data.message + '</p>');
+                    $('#sizedModalSm').modal('show');
+                },
+                error: function (xhr, status, error) {
+                    // Handle any errors that occur during the AJAX request
+                    $('#sizedModalSm .modal-body').html('<p class="mb-0 text-danger">' + error + '</p>');
+                    $('#sizedModalSm').modal('show');
+                }
+            });
+        });
+    </script>
+
+}

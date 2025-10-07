@@ -1,0 +1,115 @@
+﻿@model XPertWebApp.Models.AssignCourse
+
+@if (Model.StudentAssignedExamList != null)
+{
+    @if (Model.StudentAssignedExamList.Count > 0)
+    {
+        <div class="table-responsive">
+            <table class="table mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col">@Localizer["ExamName"]</th>
+                        <th scope="col">@Localizer["AccessLevel"]</th>
+                        <th scope="col">@Localizer["Status"]</th>
+                        <th scope="col">@Localizer["AttemptDate"]</th>
+                        <th scope="col">@Localizer["PassPercentage"]</th>
+                        <th scope="col">@Localizer["CorrectAnswers"]</th>
+                        <th scope="col">@Localizer["Score"]</th>
+                        <th scope="col">@Localizer["CompletedDate"]</th>
+                        <th scope="col">@Localizer["PassStatus"]</th>
+                        <th scope="col">@Localizer["Action"]</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.StudentAssignedExamList)
+                    {
+                        <tr>
+                            @* <td><a href="@Url.Action("Details", "Course", new { id = @item.CId })" target="_blank">@item.CourseId</a></td> *@
+                            <td>@item.ExamName</td>
+                            <td>@item.AccessLevel</td>
+                            @if (item.AttemptDate == null)
+                            {
+                                <td><span class="badge bg-warning">Not Started</span></td>
+                            }
+                            else
+                            {
+                                @if (item.CompletedDate != null)
+                                {
+                                    <td><span class="badge bg-secondary">Attempted</span></td>
+                                }
+                                else
+                                {
+                                    <td><span class="badge bg-secondary">InProgress</span></td>
+                                }
+
+                            }
+
+                            <td>@item.AttemptDate</td>
+                            <td>@item.PassPercentage</td>
+                            <td>@item.NoOfCorrectAnswer</td>
+                            <td>@item.PercentageScore</td>
+                            <td>@item.CompletedDate</td>
+                            @if (item.PassStatus == null)
+                            {
+                                <td></td>
+                            }
+                            else if (item.PassStatus == true)
+                            {
+                                <td><span class="badge bg-success">Passed</span></td>
+                            }
+                            else
+                            {
+                                <td><span class="badge bg-danger">Failed</span></td>
+                            }
+                            <td>
+                                @if (item.AttemptDate == null)
+                                {
+                                    <a class="examMail" data-id="@item.SetExamId">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-mail align-middle"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+                                    </a>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    else
+    {
+        <br />
+
+        <p class="text-danger">No exam exist for the student.</p>
+    }
+}
+else
+{
+    <p class="text-danger">No exam exist for the student.</p>
+}
+
+
+<div class="modal fade" id="sizedModalSm1" tabindex="-1" style="display: none;" aria-hidden="true">
+    <div class="modal-dialog modal-sm1" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><strong>Enroll Course</strong></h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body m-3">
+                <p class="mb-0">
+
+                </p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    $(document).ready(function () {
+
+    });
+</script>
+

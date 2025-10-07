@@ -1,0 +1,83 @@
+﻿@model XPertWebApp.Models.User
+
+@{
+    ViewData["Title"] = "Delete Admin user";
+}
+
+<div class="container-fluid p-0">
+    <h1 class="h3 mb-3"><strong>@Localizer["DeleteAdminUser"]</strong></h1>
+    <div class="row">
+        <div class="col-12 col-xl-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title">@Localizer["AdminUserForm"]</h5>
+                    <h6 class="card-subtitle text-muted"><strong class="text-danger">@Localizer["AreYouSureYouWantToDeleteThisAdminUser?"]</strong></h6>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label asp-for="FirstName" class="form-label"></label>
+                        <input asp-for="FirstName" class="form-control" placeholder="@Localizer["DisabledInput"]" disabled>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="LastName" class="form-label"></label>
+                        <input asp-for="LastName" class="form-control" placeholder="@Localizer["DisabledInput"]" disabled>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="DisplayName" class="form-label"></label>
+                        <input asp-for="DisplayName" class="form-control" placeholder="@Localizer["DisabledInput"]" disabled>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="Email" class="form-label"></label>
+                        <input asp-for="Email" class="form-control" placeholder="@Localizer["DisabledInput"]" disabled>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="Phone" class="form-label"></label>
+                        <input asp-for="Phone" class="form-control" placeholder="@Localizer["DisabledInput"]" disabled>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="Active" class="form-label"></label><br />
+                        <label class="form-label">@Html.DisplayFor(model => model.Active)</label>
+                    </div>
+                    @* <form asp-action="Delete">
+                        <input type="hidden" asp-for="Id" />
+                        <input class="btn btn-danger me-md-2" type="submit" value="Delete" />
+                        <button class="btn btn-primary" type="button" onclick="location.href='@Url.Action("Index", "AdminUser")'">Cancel</button>
+                    </form> *@
+
+                    <form asp-action="Delete" asp-route-id="@Model?.Id" method="post">
+                        <div class="mb-3">
+                            <label class="form-label">@Localizer["ReasonForDeletion"]</label>
+                            <textarea class="form-control" name="DeletionReason" placeholder="@Localizer["EnterReason"]" required maxlength="64"></textarea>
+                            <!-- Display validation error message -->
+                        </div>
+                        <input type="submit" value="@Localizer["Delete"]" class="btn btn-danger me-md-2" />
+                        <a href="@Url.Action("Index", "AdminUser")" class="btn btn-primary">@Localizer["Cancel"]</a>
+                    </form>
+                    <input type="hidden" asp-for="Id" />
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-xl-6">
+            <div class="card">
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label asp-for="CreatedBy" class="form-label"></label>
+                        <input value="@(ViewBag.CreatedByName)" class="form-control" placeholder="Disabled input" disabled>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="CreatedDate" class="form-label"></label>
+                        <input asp-for="CreatedDate" class="form-control" placeholder="Disabled input" disabled>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="ModifiedBy" class="form-label"></label>
+                        <input value="@(ViewBag.ModifiedByName)" class="form-control" placeholder="No Data" disabled>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="ModifiedDate" class="form-label"></label>
+                        <input asp-for="ModifiedDate" class="form-control" placeholder="No data" disabled>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

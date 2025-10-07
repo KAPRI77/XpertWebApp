@@ -1,0 +1,195 @@
+﻿@model XPertWebApp.Models.ExamQuiz
+
+@{
+    ViewBag.Title = "Start Exam";
+}
+
+
+<div class="container-fluid p-0">
+    <h1 class="h3 mb-3"><strong>@Localizer["TakeTheExam"]</strong></h1>
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title">@Localizer["Exam"]</h5>
+                    <h6 class="card-subtitle text-muted">@Localizer["AnswerTheQuestions"]</h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="mb-3 col-md-6">
+                            <div class="text-muted"><strong>@Html.DisplayNameFor(model => model.SetExam.ExamName): </strong>@Model.SetExam.ExamName</div>
+                        </div>
+                        <div class="mb-3 col-md-6">
+                            <div class="text-muted"><strong>@Html.DisplayNameFor(model => model.SetExam.Duration): </strong>@Model.SetExam.Duration</div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="mb-3 col-md-6">
+                            <div class="text-muted"><strong>@Html.DisplayNameFor(model => model.SetExam.PassPercentage): </strong>@Model.SetExam.PassPercentage</div>
+                        </div>
+                        <div class="mb-3 col-md-6">
+                            <div class="text-muted"><strong>@Html.DisplayNameFor(model => model.SetExam.QuestionCount): </strong>@Model.SetExam.QuestionCount</div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="mb-3 col-md-6">
+                            <div class="text-muted"><strong>@Html.DisplayNameFor(model => model.Studentname): </strong>@Model.Studentname</div>
+                        </div>
+                        <div class="mb-3 col-md-6">
+                            <div class="text-muted"><strong>@Html.DisplayNameFor(model => model.AttemptDate): </strong>@Model.AttemptDate</div>
+                        </div>
+                    </div>
+                    
+                </div>
+            </div>
+        </div>
+        @{
+            int questionNumber = 1;
+        }
+        @foreach (var question in Model.examQuestions)
+        {
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <div class="question" data-question-number="@questionNumber">
+                                <!-- Question content here -->
+                                <label class="form-label"><b>@Localizer["Question"] @(Model.examQuestions.IndexOf(question) + 1): @question.QText</b></label>
+                                <label class="form-check">
+                                    <input class="form-check-input" type="radio" value="@question.OptionA" name="radios-example-@(Model.examQuestions.IndexOf(question) + 1)">
+                                    <span class="form-check-label">
+                                        @question.OptionA
+                                    </span>
+                                </label>
+                                <label class="form-check">
+                                    <input class="form-check-input" type="radio" value="@question.OptionB" name="radios-example-@(Model.examQuestions.IndexOf(question) + 1)">
+                                    <span class="form-check-label">
+                                        @question.OptionB
+                                    </span>
+                                </label>
+                                <label class="form-check">
+                                    <input class="form-check-input" type="radio" value="@question.OptionC" name="radios-example-@(Model.examQuestions.IndexOf(question) + 1)">
+                                    <span class="form-check-label">
+                                        @question.OptionC
+                                    </span>
+                                </label>
+                                <label class="form-check">
+                                    <input class="form-check-input" type="radio" value="@question.OptionD" name="radios-example-@(Model.examQuestions.IndexOf(question) + 1)">
+                                    <span class="form-check-label">
+                                        @question.OptionD
+                                    </span>
+                                </label>
+                                <input type="hidden" value="@question.Id" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            questionNumber++;
+        }
+    </div>
+</div>
+<div class="col-12 col-xl-12">
+    <div class="card">
+        <div class="card-body">
+            <input class="btn btn-primary me-md-2" value=@Localizer["Submit"] id="btnSubmitExam" type="button" />
+            <button class="btn btn-primary" type="button" onclick="location.href='@Url.Action("Select", "Exam")'">@Localizer["Cancel"]</button>
+            <input type="hidden" value="@Model.SetExam.Id" id="txtExamId" />
+        </div>
+    </div>
+</div>
+
+
+<div class="modal fade" id="sizedModalSm" tabindex="-1" style="display: none;" aria-hidden="true">
+    <div class="modal-dialog modal-sm" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><strong>@Localizer["ExamStatus"]</strong></h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body m-3">
+                <p class="mb-0">
+
+                </p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" id="submitBtn" data-bs-dismiss="modal">@Localizer["Submit"]</button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">@Localizer["Close"]</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+    <script>
+        $(document).ready(function () {
+            $('#btnSubmitExam').click(function () {
+                var isValid = validateQuestions();
+                if (isValid) {
+                    $('#sizedModalSm .modal-body').html('<p class="mb-0">@Localizer["DoyouwanttoSubmit"] </p>');
+                    $('#submitBtn').show();
+                    $('#sizedModalSm').modal('show');
+                    return false;
+                }
+            });
+
+            function validateQuestions() {
+                var isValid = true;
+
+                $('.question').each(function () {
+                    var questionNumber = $(this).data('question-number');
+                    var radioButtonName = 'radios-example-' + questionNumber;
+                    var selectedRadioButton = $('input[name="' + radioButtonName + '"]:checked');
+
+                    if (selectedRadioButton.length === 0) {
+                        isValid = false;
+                        //alert('Please answer question ' + questionNumber + '.');
+                        $('#sizedModalSm .modal-body').html('<p class="mb-0">@Localizer["PleaseAnswerQuestion"] ' + questionNumber + '.' + '</p>');
+                        $('#submitBtn').hide();
+                        $('#sizedModalSm').modal('show');
+                        return false; // Exit the loop early if any question is not answered
+                    }
+                });
+
+                return isValid;
+            }
+
+            $('#submitBtn').click(function () {
+                var selectedAnswers = [];
+                var examId = $('#txtExamId').val(); //
+
+                // Iterate over each question
+                $('.question').each(function () {
+                    var questionId = $(this).find('input[type="hidden"]').val();
+                    var selectedOption = $(this).find('input[type="radio"]:checked').val();
+
+                    // Add question ID and selected option to the array
+                    selectedAnswers.push({ questionId: questionId, selectedOption: selectedOption });
+                });
+
+                // Send the data via AJAX
+                $.ajax({
+                    url: '@Url.Action("SubmitAnswers", "Exam")',
+                    method: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify({ examId: examId, selectedAnswers: selectedAnswers }),
+                    success: function (response) {
+                        // Handle success response
+                        // Show modal with response message or perform any other action
+                        window.location.href = '/exam/status/' + response.examStatus;
+                    },
+                    error: function (xhr, status, error) {
+                        // Handle error response
+                        // Show error message or perform any other action
+                        $('#sizedModalSm .modal-body').html('<p class="mb-0">' + error + '</p>');
+                        $('#sizedModalSm').modal('show');
+                    }
+                });
+            });
+        });
+    </script>
+}

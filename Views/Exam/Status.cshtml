@@ -1,0 +1,189 @@
+﻿@model IEnumerable<XPertWebApp.Models.ExamStatus>
+
+@{
+    ViewData["Title"] = "Student - Exam Status";
+}
+
+@{
+    HashSet<long> passedExams = new HashSet<long>();
+}
+
+
+<div class="container-fluid p-0">
+
+    <h1 class="h3 mb-3"><strong>@Localizer["ExamStatus"]</strong></h1>
+
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                </div>
+                <div class="card-body">
+                    <table id="datatables-reponsive" class="table table-striped" style="width:100%">
+                        <thead>
+                            <tr>
+                                <th>@Html.DisplayNameFor(model => model.SetExam.ExamName)</th>
+                                <th>@Html.DisplayNameFor(model => model.SetExam.AccessLevel)</th>
+                                <th>@Html.DisplayNameFor(model => model.AttemptDate)</th>
+                                <th>@Html.DisplayNameFor(model => model.SetExam.PassPercentage)</th>
+                                <th>@Html.DisplayNameFor(model => model.SetExam.QuestionCount)</th>
+                                <th>@Html.DisplayNameFor(model => model.NoOfCorrectAnswer)</th>
+                                <th>@Html.DisplayNameFor(model => model.PercentageScore)</th>
+                                <th>@Html.DisplayNameFor(model => model.CompletedDate)</th>
+                                <th>@Html.DisplayNameFor(model => model.PassStatus)</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model)
+                            {
+                                <tr>
+                                    <td> @Html.DisplayFor(modelItem => item.SetExam.ExamName)</td>
+                                    <td> @Html.DisplayFor(modelItem => item.SetExam.AccessLevel)</td>
+                                    <td> @Html.DisplayFor(modelItem => item.AttemptDate)</td>
+                                    <td> @Html.DisplayFor(modelItem => item.SetExam.PassPercentage)</td>
+                                    <td> @Html.DisplayFor(modelItem => item.SetExam.QuestionCount)</td>
+                                    <td> @Html.DisplayFor(modelItem => item.NoOfCorrectAnswer)</td>
+                                    <td> @Html.DisplayFor(modelItem => item.PercentageScore)</td>
+                                    <td> @Html.DisplayFor(modelItem => item.CompletedDate)</td>
+                                    <td>
+                                        @if (item.PassStatus)
+                                        {
+                                            <span class="badge bg-success">Passed</span>
+                                            passedExams.Add(item.SetExamId);
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-danger">Failed</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        @if (!item.PassStatus && !passedExams.Contains(item.SetExamId))
+                                        {
+                                            <button type="button" class="btn btn-primary" onclick="location.href='@Url.Action("Start", "Exam")/' + '@item.SetExamId'">@Localizer["Retake"]</button>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<div class="modal fade" id="sizedModalMd" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-md" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">@Localizer["ExamResult"]</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body m-3">
+                <p class="mb-0">
+
+                </p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">@Localizer["Close"]</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+
+    <script src="~/js/datatables.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            // Get the user's language preference
+            var userLanguage = extractLanguageFromUrl();
+
+
+
+            // Define language settings based on user's language preference
+            var languageSettings = {};
+            if (userLanguage === 'es') { // Spanish language preference
+                languageSettings = {
+                    "search": "Buscar:",
+                    "paginate": {
+                        "previous": "Anterior",
+                        "next": "Siguiente",
+                        "showing": "Mostrando"
+                    },
+                    "info": "Mostrando _START_ a _END_ de _TOTAL_ registros",
+                    "lengthMenu": "Mostrar _MENU_ registros"
+                };
+            } else { // Default or other language preference (e.g., English)
+                // Default language settings
+            }
+
+
+
+            // Datatables Responsive
+            $("#datatables-reponsive").DataTable({
+                responsive: true,
+                order: [[7, 'desc']],
+                language: languageSettings // Pass the language settings to the DataTable
+            });
+        });
+
+
+
+
+        // Function to extract language code from URL
+        function extractLanguageFromUrl() {
+            // Get the current URL
+            var url = window.location.href;
+            // Split the URL by '/' and get the second segment
+            var segments = url.split('/');
+            if (segments.length >= 2) {
+                // The language code is the second segment
+                return segments[3];
+            }
+            // Default to 'en' if no language code is found
+            return 'en';
+        }
+
+
+
+        $(document).ready(function () {
+            // Get the URL
+            var url = window.location.href;
+
+            // Extract the last ID from the URL
+            var examId = url.substr(url.lastIndexOf('/') + 1);
+            
+            if (!examId.includes('status')) {
+                var numericPart = examId.match(/\d+/); // Matches one or more digits
+
+                // Check if numericPart is found
+                if (numericPart !== null) {
+                    examId = numericPart[0]; // Use the first match
+                }
+
+                // Make AJAX request
+                $.ajax({
+                    url: '@Url.Action("ExamResult", "Exam")',
+                    type: "GET",
+                    data: {
+                        examId: examId
+                    },
+                    success: function (response) {
+                        // Handle success response
+                        $('#sizedModalMd .modal-body').html('<p class="mb-0 text-danger">' + response.message + '</p>');
+                        $('#sizedModalMd').modal('show');
+
+                    },
+                    error: function (xhr, status, error) {
+                        // Handle error
+                        console.error(xhr.responseText);
+                    }
+                });
+            }
+        });
+    </script>
+}
+

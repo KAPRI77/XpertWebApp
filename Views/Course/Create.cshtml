@@ -1,0 +1,420 @@
+﻿@model XPertWebApp.Models.Course
+
+@{
+    ViewData["Title"] = "Create Course";
+}
+<div class="container-fluid p-0">
+    <h1 class="h3 mb-3"><strong>@Localizer["CreateCourse"]</strong></h1>
+    <form asp-action="Create" id="editor-form">
+        <div class="row">
+            <div class="col-12 col-xl-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="card-title">@Localizer["CourseForm"]</h5>
+                        <h6 class="card-subtitle text-muted">@Localizer["ToCreateCourse"]</h6>
+                    </div>
+                    <div class="card-body">
+                        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                        <div class="mb-3">
+                            <label asp-for="DepartmentId" class="form-label"></label>
+                            <select asp-for="DepartmentId" class="form-select" asp-items="ViewBag.DepartmentList">
+                                <option value="0">Select</option>
+                            </select>
+                            <span asp-validation-for="DepartmentId" class="text-danger"></span>
+                        </div>
+                        <div class="mb-3">
+                            <label asp-for="SubjectId" class="form-label"></label>
+                            <select asp-for="SubjectId" class="form-select" asp-items="ViewBag.SubjectList">
+                                <option value="0">Select</option>
+                            </select>
+                            <span asp-validation-for="SubjectId" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="CourseId" class="form-label"></label>
+                            <input asp-for="CourseId" class="form-control" placeholder="@Localizer["Input"] @Html.DisplayNameFor(model => model.CourseId)">
+                            <span asp-validation-for="CourseId" class="text-danger"></span>
+                        </div>
+                        <div class="mb-3">
+                            <label asp-for="CourseName" class="form-label"></label>
+                            <input asp-for="CourseName" class="form-control" placeholder="@Localizer["Input"] @Html.DisplayNameFor(model => model.CourseName)">
+                            <span asp-validation-for="CourseName" class="text-danger"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12 col-xl-6">
+                <div class="card">
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label asp-for="Description" class="form-label"></label>
+                            <textarea asp-for="Description" class="form-control" placeholder="@Localizer["Input"] @Html.DisplayNameFor(model => model.Description)" rows="4"></textarea>
+                            <span asp-validation-for="Description" class="text-danger"></span>
+                        </div>
+                        <div class="mb-3">
+                            <label asp-for="Duration" class="form-label"></label>
+                            <input asp-for="Duration" class="form-control" placeholder="@Localizer["Input"] @Html.DisplayNameFor(model => model.Duration)">
+                            <span asp-validation-for="Duration" class="text-danger"></span>
+                        </div>
+                        <div class="mb-3">
+                            <label asp-for="CreditPoints" class="form-label"></label>
+                            <input asp-for="CreditPoints" class="form-control" placeholder="@Localizer["Input"] @Html.DisplayNameFor(model => model.CreditPoints)">
+                            <span asp-validation-for="CreditPoints" class="text-danger"></span>
+                        </div>
+                        <div class="mb-3">
+                            <label asp-for="Active" class="form-label"></label><br />
+                            <label class="switch"><input type="checkbox" asp-for="Active"><span class="slider round"></span></label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12 col-xl-12">
+                <div class="card">
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label class="form-label">@Html.DisplayNameFor(model => model.CourseTypeId)</label>
+                            <select asp-for="CourseTypeId" class="form-select" asp-items="ViewBag.CourseTypeList">
+                                <option value="0">Select</option>
+                            </select>
+                            <span asp-validation-for="CourseTypeId" class="text-danger"></span>
+                        </div>
+                        <div class="mb-3" id="dvtxtArea">
+                            <label asp-for="TextData" class="form-label"></label>
+                            @* <textarea asp-for="TextData" class="form-control tarea-scroll" rows="2" placeholder="Input @Html.DisplayNameFor(model => model.TextData)"></textarea> *@
+                            <div class="clearfix">
+                                <div id="quill-toolbar">
+                                    <span class="ql-formats">
+                                        <select class="ql-font"></select>
+                                        <select class="ql-size"></select>
+                                    </span>
+                                    <span class="ql-formats">
+                                        <button class="ql-bold"></button>
+                                        <button class="ql-italic"></button>
+                                        <button class="ql-underline"></button>
+                                        <button class="ql-strike"></button>
+                                    </span>
+                                    <span class="ql-formats">
+                                        <select class="ql-color"></select>
+                                        <select class="ql-background"></select>
+                                    </span>
+                                    <span class="ql-formats">
+                                        <button class="ql-script" value="sub"></button>
+                                        <button class="ql-script" value="super"></button>
+                                    </span>
+                                    <span class="ql-formats">
+                                        <button class="ql-header" value="1"></button>
+                                        <button class="ql-header" value="2"></button>
+                                        <button class="ql-blockquote"></button>
+                                        <button class="ql-code-block"></button>
+                                    </span>
+                                    <span class="ql-formats">
+                                        <button class="ql-list" value="ordered"></button>
+                                        <button class="ql-list" value="bullet"></button>
+                                        <button class="ql-indent" value="-1"></button>
+                                        <button class="ql-indent" value="+1"></button>
+                                    </span>
+                                    <span class="ql-formats">
+                                        <button class="ql-direction" value="rtl"></button>
+                                        <select class="ql-align"></select>
+                                    </span>
+                                    <span class="ql-formats">
+                                        <button class="ql-link"></button>
+                                        <button class="ql-image"></button>
+                                        <button class="ql-video"></button>
+                                    </span>
+                                    <span class="ql-formats">
+                                        <button class="ql-clean"></button>
+                                    </span>
+                                </div>
+                                <div id="quill-editor"></div>
+                            </div>
+                            <input type="hidden" asp-for="TextData" name="TextData" />
+                            <span asp-validation-for="TextData" class="text-danger"></span>
+                        </div>
+                        <div class="mb-3" id="dvBlogUrl">
+                            <label asp-for="BlogUrl" class="form-label"></label>
+                            <input asp-for="BlogUrl" type="text" class="form-control" placeholder="Input @Html.DisplayNameFor(model => model.BlogUrl)" id="txtBlogUrl">
+                            <span asp-validation-for="BlogUrl" class="text-danger"></span>
+                            <div id="rssContainer" width="520" height="545">
+                                <!-- The loaded RSS feed will be displayed here -->
+                            </div>
+                        </div>
+                        <div class="mb-3" id="dvVideoUrl">
+                            <label asp-for="VideoUrl" class="form-label"></label>
+                            <input asp-for="VideoUrl" type="text" class="form-control" placeholder="@Localizer["InputTextbox"]" id="VideoUrlValue">
+                            <span asp-validation-for="VideoUrl" class="text-danger"></span>
+                            <iframe height="650" src="" id="abc_frame" class="form-control" allowfullscreen>
+                            </iframe>
+                        </div>
+                        <div class="mb-3" id="dvFileAudio">
+                            <label asp-for="AudioFileId" class="form-label"></label>
+                            <input type="file" name="audioFile" id="audioFile" class="form-control" accept=".mp3, .wav, .ogg">
+                            <span asp-validation-for="AudioFileId" id="audioFileError" class="text-danger"></span>
+                            <br />
+                            <input type="hidden" id="maxFileSize" value="52428800"> <!-- Max file size in bytes (50 MB) -->
+                            <button type="button" id="uploadAudioButton" class="btn btn-secondary">Upload Audio</button>
+                            &nbsp;&nbsp; <strong><a id="aPreviewAudio" class="text-primary">Show Preview</a></strong>
+                            <audio id="audioPlayer" controls class="form-control">
+                                <source src="" type="">
+                                Your browser does not support the audio element.
+                            </audio>
+                            <p class="text-info" id="aFilename"></p>
+                        </div>
+                        <div class="mb-3" id="dvFileVideo">
+                            <label asp-for="VideoFileId" class="form-label"></label>
+                            <input type="file" name="videoFile" id="videoFile" class="form-control" accept=".mp4, .webm, .ogg">
+                            <span asp-validation-for="VideoFileId" id="videoFileError" class="text-danger"></span>
+                            <br />
+                            <input type="hidden" id="maxVideoFileSize" value="52428800"> <!-- Max file size in bytes (50 MB) -->
+                            <button type="button" id="uploadVideoButton" class="btn btn-secondary">Upload Video</button>
+                            &nbsp;&nbsp; <strong><a id="aPreviewVideo" class="text-primary">Show Preview</a></strong>
+                            <video id="videoPlayer" height="550" controls class="form-control">
+                                <source src="" type="">
+                                Your browser does not support the video tag.
+                            </video>
+                            <p class="text-info" id="vFilename"></p>
+                        </div>
+
+                        <div class="mb-3" id="dvText">
+                            
+                        </div>
+
+                        <input class="btn btn-primary me-md-2" type="submit" value="@Localizer["Create"]" />
+                        <button class="btn btn-primary" type="button" onclick="location.href='@Url.Action("Index", "Course")'">@Localizer["Cancel"]</button>
+                        <input type="hidden" id="AudioFileId" name="AudioFileId" asp-for="AudioFileId" />
+                        <input type="hidden" id="VideoFileId" name="VideoFileId" asp-for="VideoFileId" />
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+<div id="overlay" class="overlay">
+    <div class="spinner-container">
+        <div class="spinner-border text-primary" role="status">
+            <span class="visually-hidden">Loading...</span>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+    <script src="/js/course.js"></script>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            var editor = new Quill("#quill-editor", {
+                modules: {
+                    toolbar: "#quill-toolbar"
+                },
+                placeholder: "Type something",
+                theme: "snow"
+            });
+        });
+
+        document.getElementById("editor-form").addEventListener("submit", function () {
+            var quillContent = document.querySelector(".ql-editor").innerHTML;
+            //<p><br></p>
+            document.getElementById("TextData").value = quillContent;
+        });
+
+    </script>
+
+    <script>
+        $(document).ready(function () {
+            //For Audio
+            $('#uploadAudioButton').click(function () {
+                var fileInput = document.getElementById('audioFile');
+                var audioFile = fileInput.files[0];
+                var maxFileSize = parseInt($('#maxFileSize').val()); // Max file size in bytes
+                var validFormats = ['audio/mpeg', 'audio/wav', 'audio/ogg'];
+
+                if (audioFile) {
+                    // Check file size
+                    if (audioFile.size > maxFileSize) {
+                        $('#audioFileError').text('File size exceeds the maximum allowed size (50MB).');
+                        return;
+                    }
+
+                    // Check file format
+                    if (!validFormats.includes(audioFile.type)) {
+                        $('#audioFileError').text('Unsupported file format. Supported formats: MP3, WAV, OGG.');
+                        return;
+                    }
+                    // Clear any previous error messages
+                    $('#audioFileError').text('');
+
+                    // Create FormData object
+                    var formData = new FormData();
+                    formData.append('audioFile', audioFile); // Append the file to FormData
+
+                    showOverlay();
+                    // Perform file upload
+                    $.ajax({
+                        url: '@Url.Action("UploadAudio", "Course")',
+                        type: 'POST',
+                        data: formData,
+                        processData: false,
+                        contentType: false,
+                        success: function (response) {
+                            //$('#audioPlayer').attr('src', response.audioUrl);
+                            //$('#audioPlayerDiv').show();
+                            // Store the audio ID in a hidden field in the parent form
+                            if (response.audioId == 0) {
+                                $('#audioFileError').text('Error uploading audio file');
+                            }
+                            $('#AudioFileId').val(response.audioId);
+                            $('#audioFileError').text('Audio uploaded successfully.');
+                            hideOverlay();
+                        },
+                        error: function (xhr, status, error) {
+                            $('#audioFileError').text('Error uploading audio file: ' + error);
+                        }
+                    });
+
+                    // $('#playAudioButton').click(function () {
+                    //     var audioPlayer = document.getElementById('audioPlayer');
+                    //     audioPlayer.play();
+                    // });
+
+                }
+                else {
+                    $('#audioFileError').text('Please select an audio file.');
+                }
+            });
+
+            //For Video
+            $('#uploadVideoButton').click(function () {
+                var fileInput = document.getElementById('videoFile');
+                var videoFile = fileInput.files[0];
+                var maxFileSize = parseInt($('#maxVideoFileSize').val()); // Max file size in bytes
+                var validFormats = ['video/mp4', 'video/webm', 'video/ogg'];
+
+                if (videoFile) {
+                    // Check file size
+                    if (videoFile.size > maxFileSize) {
+                        $('#videoFileError').text('File size exceeds the maximum allowed size (50MB).');
+                        return;
+                    }
+
+                    // Check file format
+                    if (!validFormats.includes(videoFile.type)) {
+                        $('#videoFileError').text('Unsupported file format. Supported formats: MP4, WEBM, OGG.');
+                        return;
+                    }
+                    // Clear any previous error messages
+                    $('#videoFileError').text('');
+
+                    // Create FormData object
+                    var formData = new FormData();
+                    formData.append('videoFile', videoFile); // Append the file to FormData
+                    showOverlay();
+
+                    // Perform file upload
+                    $.ajax({
+                        url: '@Url.Action("UploadVideo", "Course")',
+                        type: 'POST',
+                        data: formData,
+                        processData: false,
+                        contentType: false,
+                        success: function (response) {
+                            // Store the video ID in a hidden field in the parent form
+                            if (response.videoId == 0) {
+                                $('#videoFileError').text('Error uploading video file');
+                            }
+                            $('#VideoFileId').val(response.videoId);
+                            $('#videoFileError').text('Video uploaded successfully.');
+                            hideOverlay();
+                        },
+                        error: function (xhr, status, error) {
+                            $('#videoFileError').text('Error uploading video file: ' + error);
+                        }
+                    });
+                }
+                else {
+                    $('#videoFileError').text('Please select an video file.');
+                }
+            });
+
+            $('#aPreviewAudio').click(function () {
+                // Function to load audio from AJAX
+
+                var courseTypeId = $('#CourseTypeId').val();
+                var audioId = $('#AudioFileId').val();
+
+                if (audioId != '') {
+                    showOverlay();
+                    // Execute the AJAX request
+                    $.ajax({
+                        url: '@Url.Action("LoadAudioData", "Course")',
+                        type: 'GET',
+                        data: { audioId: audioId, courseTypeId: courseTypeId }, // Pass multiple form data values
+                        success: function (response) {
+                            if (response.sendId !== 0) {
+                                $('#audioPlayer').attr('src', response.audioDataURL);
+                                $('#audioPlayer').attr('src', response.ContentType);
+                                $('#aFilename').text(response.FileName);
+                                $('#audioPlayer').show();
+                                hideOverlay();
+                            }
+                        },
+                        error: function (xhr, status, error) {
+                            console.error(error);
+                        }
+                    });
+                }
+            });
+
+            $('#aPreviewVideo').click(function () {
+                // Function to load audio from AJAX
+
+                var courseTypeId = $('#CourseTypeId').val();
+                var videoId = $('#VideoFileId').val();
+
+                if (videoId != '') {
+
+                    showOverlay();
+                    // Execute the AJAX request
+                    $.ajax({
+                        url: '@Url.Action("LoadVideoData", "Course")',
+                        type: 'GET',
+                        data: { videoId: videoId, courseTypeId: courseTypeId }, // Pass multiple form data values
+                        success: function (response) {
+                            if (response.sendId !== 0) {
+                                $('#videoPlayer').attr('src', response.videoDataURL);
+                                $('#videoPlayer').attr('src', response.ContentType);
+                                $('#vFilename').text(response.FileName);
+                                $('#videoPlayer').show();
+                                hideOverlay();
+                            }
+                        },
+                        error: function (xhr, status, error) {
+                            console.error(error);
+                        }
+                    });
+                }
+            });
+
+            window.addEventListener('beforeunload', function (event) {
+                // Pause or stop the audio playback here
+                var audioPlayer = document.getElementById('audioPlayer');
+                if (audioPlayer) {
+                    audioPlayer.pause(); // Pause the audio playback
+                    // Or audioPlayer.stop() if you have a method to stop playback
+                }
+                var videoPlayer = document.getElementById('videoPlayer');
+                if (videoPlayer) {
+                    videoPlayer.pause(); // Pause the audio playback
+                    // Or videoPlayer.stop() if you have a method to stop playback
+                }
+            });
+        });
+    </script>
+    <script>"use strict"; document.addEventListener('DOMContentLoaded', function () { if (window.hideYTActivated) return; if (typeof YT === 'undefined') { let tag = document.createElement('script'); tag.src = "https://www.youtube.com/iframe_api"; let firstScriptTag = document.getElementsByTagName('script')[0]; firstScriptTag.parentNode.insertBefore(tag, firstScriptTag); } let onYouTubeIframeAPIReadyCallbacks = []; for (let playerWrap of document.querySelectorAll(".hytPlayerWrap")) { let playerFrame = playerWrap.querySelector("iframe"); let onPlayerStateChange = function (event) { if (event.data == YT.PlayerState.ENDED) { playerWrap.classList.add("ended"); } else if (event.data == YT.PlayerState.PAUSED) { playerWrap.classList.add("paused"); } else if (event.data == YT.PlayerState.PLAYING) { playerWrap.classList.remove("ended"); playerWrap.classList.remove("paused"); } }; let player; onYouTubeIframeAPIReadyCallbacks.push(function () { player = new YT.Player(playerFrame, { events: { 'onStateChange': onPlayerStateChange } }); }); playerWrap.addEventListener("click", function () { let playerState = player.getPlayerState(); if (playerState == YT.PlayerState.ENDED) { player.seekTo(0); } else if (playerState == YT.PlayerState.PAUSED) { player.playVideo(); } }); } window.onYouTubeIframeAPIReady = function () { for (let callback of onYouTubeIframeAPIReadyCallbacks) { callback(); } }; window.hideYTActivated = true; });</script>
+}
+

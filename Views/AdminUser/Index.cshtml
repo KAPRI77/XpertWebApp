@@ -1,0 +1,171 @@
+﻿@model IEnumerable<XPertWebApp.Models.User>
+
+@{
+    ViewData["Title"] = "Admin User List";
+}
+
+
+<div class="container-fluid p-0">
+
+    <h1 class="h3 mb-3"><strong>@Localizer["AdminUserList"]</strong></h1>
+
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <button class="btn btn-primary me-md-2" onclick="location.href='@Url.Action("Create", "AdminUser")'">@Localizer["AddAdminUser"]</button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <table id="datatables-reponsive" class="table table-striped" style="width:100%">
+                        <thead>
+                            <tr>
+                                <th>@Html.DisplayNameFor(model => model.FirstName)</th>
+                                <th>@Html.DisplayNameFor(model => model.LastName)</th>
+                                <th>@Html.DisplayNameFor(model => model.Email)</th>
+                                <th>@Html.DisplayNameFor(model => model.Phone)</th>
+                                <th>@Html.DisplayNameFor(model => model.Active)</th>
+                                <th>@Html.DisplayNameFor(model => model.IsApproved)</th>
+                                <th>@Html.DisplayNameFor(model => model.CreatedDate)</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model)
+                            {
+                                <tr>
+                                    <td> @Html.DisplayFor(modelItem => item.FirstName)</td>
+                                    <td> @Html.DisplayFor(modelItem => item.LastName)</td>
+                                    <td> @Html.DisplayFor(modelItem => item.Email)</td>
+                                    <td>
+                                        @if (item.Phone == 0)
+                                        {
+                                            <text>&nbsp;</text>
+                                        }
+                                        else
+                                        {
+                                            @Html.DisplayFor(modelItem => item.Phone)
+                                        }
+                                    </td>
+                                    <td>
+                                        @if (item.Active)
+                                        {
+                                            <text>True</text>
+                                        }
+                                        else
+                                        {
+                                            <text>False</text>
+                                        }
+                                    </td>
+                                    <td>
+                                        @if (item.IsApproved == true)
+                                        {
+                                            <text>True</text>
+                                        }
+                                        else
+                                        {
+                                            <text>False</text>
+                                        }
+                                    </td>
+                                    <td> @Html.DisplayFor(modelItem => item.CreatedDate)</td>
+
+                                    <td>
+                                        <a asp-action="Edit" asp-route-id="@item.Id">@Localizer["Edit"]</a> |
+                                        <a asp-action="Details" asp-route-id="@item.Id">@Localizer["View"]</a>
+                                        @if (User.IsInRole(nameof(Constant.Role.SuperAdmin)))
+                                        {
+                                            <text>|</text> <a asp-action="Delete" asp-route-id="@item.Id"> @Localizer["Delete"] </a>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="sizedModalSm" tabindex="-1" style="display: none;" aria-hidden="true">
+    <div class="modal-dialog modal-sm" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><strong>Delete admin</strong></h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body m-3">
+                <p class="mb-0">
+
+                </p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+
+    <script src="~/js/datatables.js"></script>
+
+    <script>
+
+        document.addEventListener("DOMContentLoaded", function () {
+            // Get the user's language preference
+            var userLanguage = extractLanguageFromUrl();
+
+            // Define language settings based on user's language preference
+            var languageSettings = {};
+            if (userLanguage === 'es') { // Spanish language preference
+                languageSettings = {
+                    "search": "Buscar:",
+                    "paginate": {
+                        "previous": "Anterior",
+                        "next": "Siguiente",
+                        "showing": "Mostrando"
+                    },
+                    "info": "Mostrando _START_ a _END_ de _TOTAL_ registros",
+                    "lengthMenu": "Mostrar _MENU_ registros"
+                };
+            } else { // Default or other language preference (e.g., English)
+                // Default language settings
+            }
+
+            // Datatables Responsive
+            $("#datatables-reponsive").DataTable({
+                responsive: true,
+                order: [[6, 'desc']],
+                language: languageSettings // Pass the language settings to the DataTable
+            });
+        });
+
+
+        // Function to extract language code from URL
+        function extractLanguageFromUrl() {
+            // Get the current URL
+            var url = window.location.href;
+            // Split the URL by '/' and get the second segment
+            var segments = url.split('/');
+            if (segments.length >= 2) {
+                // The language code is the second segment
+                return segments[3];
+            }
+            // Default to 'en' if no language code is found
+            return 'en';
+        }
+
+        $(document).ready(function () {
+            var errorMessage = '@(TempData["ErrorMessage"])';
+            if (errorMessage !== '') {
+                // Display the error message using a modal or alert
+                // Here, I'm using a simple alert for demonstration purposes
+                $('#sizedModalSm .modal-body').html('<p class="mb-0 text-danger">' + errorMessage + '</p>');
+                $('#sizedModalSm').modal('show');
+            }
+
+        });
+    </script>
+}

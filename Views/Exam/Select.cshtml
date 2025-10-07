@@ -1,0 +1,53 @@
+﻿@model IEnumerable<XPertWebApp.Models.SetExam>
+
+@{
+    ViewData["Title"] = "Student - Select Exam";
+}
+
+<div class="container-fluid p-0">
+
+    <div class="mb-3">
+        <h1 class="h3 d-inline align-middle">@Localizer["SelectExam"]</h1>
+    </div>
+
+    @if (Model.Any())
+    {
+        <div class="row">
+            @foreach (var item in Model)
+            {
+                <div class="col-12 col-md-6 col-lg-3">
+                    <div class="card">
+                        <div class="card-header px-4 pt-4">
+                            <h4 class="card-title mb-0">@item.ExamName</h4>
+                            @* <div class="badge bg-warning my-2">@(Constant.CourseStatus.Notstarted.ToString())</div> *@
+                        </div>
+
+                        <div class="list-group-item px-4 pb-1">
+                            <p><strong>@Localizer["ForCourse"]</strong> @item.Course.CourseName</p>
+                            <p><strong>@Html.DisplayNameFor(model => model.QuestionCount):</strong> @item.QuestionCount</p>
+                            <p><strong>@Html.DisplayNameFor(model => model.Duration):</strong> @item.Duration</p>
+                            <p><strong>@Html.DisplayNameFor(model => model.AccessLevel):</strong> @item.AccessLevel</p>
+                            <p><strong>@Html.DisplayNameFor(model => model.PassPercentage):</strong> @item.PassPercentage</p>
+                        </div>
+
+                        <div class="card-text px-4 pt-1">
+                                        @* <p>
+                                @item.ExamName
+                                </p> *@
+                            <div class="d-grid gap-2 d-md-flex justify-content-md-center">
+                                <button type="button" class="btn btn-primary" onclick="location.href='@Url.Action("Start", "Exam")/' + '@item.Id'">@Localizer["TakeExam"]</button>
+                            </div>
+                        </div>
+                        <br/>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <p class="text-danger">@Localizer["No exam exist for the student. Complete the assigned course to take exam."]</p>
+    }
+</div>
+
+

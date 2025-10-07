@@ -1,0 +1,62 @@
+﻿@model IEnumerable<XPertWebApp.Models.ExamStatus>
+
+@{
+    ViewData["Title"] = "Certificate";
+}
+
+<style>
+    .fa-fw {
+        font-size: 100px; /* Adjust the font size as needed */
+    }
+</style>
+
+<div class="container-fluid p-0">
+
+    <div class="mb-3">
+        <h1 class="h3 d-inline align-middle">@Localizer["Certificates"]</h1>
+    </div>
+
+    @if (Model.Any())
+    {
+        <div class="row">
+            @foreach (var item in Model)
+            {
+                <div class="col-12 col-md-6 col-lg-3">
+                    <div class="card">
+                        <div class="card-header px-4 pt-4">
+                            <div class="d-grid gap-2 d-md-flex justify-content-md-center">
+                                <h5 class="card-title mb-0">@item.SetExam.ExamName</h5>
+                            </div>
+                        </div>
+
+                        <div class="card-text px-4 pt-1">
+                            <div class="d-grid gap-2 d-md-flex justify-content-md-center">
+                                <i class="align-middle me-2 fas fa-fw fa-award"></i>
+                            </div>
+                        </div>
+                        <br />
+                        <div class="list-group-item px-4 pb-1">
+                                <p><strong>@Html.DisplayNameFor(model => model.SetExam.AccessLevel):</strong> @item.SetExam.AccessLevel</p>
+                                <p><strong>@Html.DisplayNameFor(model => model.PercentageScore):</strong> @item.PercentageScore</p>
+                                <p><strong>@Html.DisplayNameFor(model => model.CompletedDate):</strong> @item.CompletedDate</p>
+                        </div>
+
+                        <div class="card-text px-4 pt-1">
+                            <div class="d-grid gap-2 d-md-flex justify-content-md-center">
+                                <span class="badge bg-success" style="font-size:15px">@Localizer["Passed"]</span>
+                            </div>
+                        </div>
+
+                        <br />
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <p class="text-danger">No certificate exist.</p>
+    }
+</div>
+
+

@@ -1,0 +1,601 @@
+﻿@model XPertWebApp.Models.SetExam
+
+@{
+    ViewData["Title"] = "Edit Exam";
+}
+<div class="container-fluid p-0">
+    <h1 class="h3 mb-3"><strong>@Localizer["EditExam"]</strong></h1>
+    <form id="questionsForm" action="/Exam/SaveExam" method="post">
+        <div class="row">
+            <div class="col-12 col-xl-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="card-title">@Localizer["ExamForm"]</h5>
+                        <h6 class="card-subtitle text-muted">@Localizer["ToEditExam"]</h6>
+                    </div>
+                    <div class="card-body">
+                        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                        <input type="hidden" asp-for="Id" />
+                        <div class="mb-3">
+                            <label asp-for="CourseId" class="form-label"></label>
+                            <select asp-for="CourseId" class="form-control choices-single" asp-items="ViewBag.CourseList">
+                                <option value="0">Select</option>
+                            </select>
+                            <span asp-validation-for="CourseId" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">@Localizer["Department"]</label>
+                            <input class="form-control" placeholder="@Localizer["Input"]" disabled id="txtDeptName">
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">@Localizer["Subject"]</label>
+                            <input class="form-control" placeholder="@Localizer["Input"]" disabled id="txtSubName">
+                        </div>
+                        <div class="mb-3">
+                            <label asp-for="Active" class="form-label"></label><br />
+                            <label class="switch"><input type="checkbox" asp-for="Active"><span class="slider round"></span></label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12 col-xl-6">
+                <div class="card">
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label asp-for="ExamName" class="form-label"></label>
+                            <input asp-for="ExamName" class="form-control" placeholder="@Localizer["Input"] @Html.DisplayNameFor(model => model.ExamName)">
+                            <span asp-validation-for="ExamName" class="text-danger"></span>
+                        </div>
+                        <div class="mb-3">
+                            <label asp-for="PassPercentage" class="form-label"></label>
+                            <input asp-for="PassPercentage" class="form-control" placeholder="@Localizer["Input"] @Html.DisplayNameFor(model => model.PassPercentage)">
+                            <span asp-validation-for="PassPercentage" class="text-danger"></span>
+                        </div>
+                        <div class="mb-3">
+                            <label asp-for="AccessLevel" class="form-label"></label>
+                            <select asp-for="AccessLevel" class="form-select">
+                                <option value="Select">Select</option>
+                                <option value="Easy">Easy</option>
+                                <option value="Moderate">Moderate</option>
+                                <option value="Advanced">Advanced</option>
+                            </select>
+                            <span asp-validation-for="AccessLevel" class="text-danger"></span>
+                        </div>
+                        <div class="mb-3">
+                            <label asp-for="Duration" class="form-label"></label>
+                            <input asp-for="Duration" class="form-control" placeholder="@Localizer["Input"] @Html.DisplayNameFor(model => model.Duration)">
+                            <span asp-validation-for="Duration" class="text-danger"></span>
+                        </div>
+                        <div class="mb-3">
+                            <label asp-for="QuestionCount" class="form-label"></label>
+                            <input asp-for="QuestionCount" class="form-control" placeholder="@Html.DisplayNameFor(model => model.QuestionCount) will be displayed once you add" disabled>
+                        </div>
+                    </div>
+                </div>
+                <input type="hidden" id="QuestionCount" name="QuestionCount" asp-for="QuestionCount" />
+            </div>
+
+            <div class="col-12 col-xl-12">
+                <div class="card">
+                    <div class="card-body">
+                        <table id="questionsTable" class="table table-hover my-0">
+                            <thead>
+                                <tr>
+                                    <th class="d-none d-md-table-cell">@Localizer["Question"]</th>
+                                    <th class="d-none d-md-table-cell">@Localizer["Option1"]</th>
+                                    <th class="d-none d-md-table-cell">@Localizer["Option2"]</th>
+                                    <th class="d-none d-md-table-cell">@Localizer["Option3"]</th>
+                                    <th class="d-none d-md-table-cell">@Localizer["Option4"]</th>
+                                    <th class="d-none d-md-table-cell">@Localizer["CorrectOption"]</th>
+                                    <th class="d-none d-md-table-cell">@Localizer["Action"]</th> <!-- Delete button column -->
+                                </tr>
+                            </thead>
+                            <tbody>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="text-center mt-3">
+                    <button type="button" class="btn btn-secondary" id="addRow">@Localizer["AddQuestion"]</button>
+                    <br /><br />
+                </div>
+            </div>
+
+            <div class="col-12 col-xl-12">
+                <div class="card">
+                    <div class="card-body">
+                        <input class="btn btn-primary me-md-2" value="@Localizer["Edit"]" id="btnEditExam" type="button" />
+                        <button class="btn btn-primary" type="button" onclick="location.href='@Url.Action("Index", "Exam")'">@Localizer["Cancel"]</button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </form>
+</div>
+
+<div id="overlay" class="overlay">
+    <div class="spinner-container">
+        <div class="spinner-border text-primary" role="status">
+            <span class="visually-hidden">Loading...</span>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="sizedModalSm" tabindex="-1" style="display: none;" aria-hidden="true">
+    <div class="modal-dialog modal-sm" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><strong>@Localizer["ExamStatus"]</strong></h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body m-3">
+                <p class="mb-0">
+
+                </p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">@Localizer["Close"]</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+    <script>
+        $(document).ready(function () {
+            //Edit on load
+            LoadDeptSub($('#CourseId').val());
+            // Assuming 'questionData' is the array containing QuestionModel objects
+            var questionData = @Html.Raw(Json.Serialize(Model.Questions));
+
+            // Function to generate HTML for a table row with populated data
+            function generateTableRow(question) {
+                var newRowHtml = `
+                                            <tr>
+                                                <td><textarea class="form-control question" required>${question.question}</textarea></td>
+                                                <td><input type="text" class="form-control optionA" required value="${question.options[0]}"></td>
+                                                <td><input type="text" class="form-control optionB" required value="${question.options[1]}"></td>
+                                                <td><input type="text" class="form-control optionC" required value="${question.options[2]}"></td>
+                                                <td><input type="text" class="form-control optionD" required value="${question.options[3]}"></td>
+                                                <td>
+                                                    <select class="form-select correctOptionDropdown">
+                                                        <option value="">Select Correct Option</option>
+                                                        <option value="${question.options[0]}" ${question.correctOption == question.options[0] ? 'selected' : ''}>${question.options[0]}</option>
+                                                        <option value="${question.options[1]}" ${question.correctOption == question.options[1] ? 'selected' : ''}>${question.options[1]}</option>
+                                                        <option value="${question.options[2]}" ${question.correctOption == question.options[2] ? 'selected' : ''}>${question.options[2]}</option>
+                                                        <option value="${question.options[3]}" ${question.correctOption == question.options[3] ? 'selected' : ''}>${question.options[3]}</option>
+                                                    </select>
+                                                </td>
+                                                        <td><button type="button" class="btn btn-danger deleteRowBtn">@Localizer["Delete"]</button></td>
+                                            </tr>
+                                        `;
+                return newRowHtml;
+            }
+
+            questionData.forEach(function (question) {
+                var newRowHtml = generateTableRow(question);
+                var $newRow = $(newRowHtml);
+                //console.log(newRowHtml);
+                $('#questionsTable tbody').append($newRow);
+            });
+
+
+            // Add row
+            $('#addRow').click(function () {
+                // Validate all fields before adding a new row
+                var isValid = validateFields();
+                if (!isValid) {
+                    //alert('Please fill in all fields before adding a new row.');
+                    $('#sizedModalSm .modal-body').html('<p class="mb-0 text-danger">@Localizer["PleaseFillAllFields"]</p>');
+                    $('#sizedModalSm').modal('show');
+                    return;
+                }
+
+                // Add a new row to the table
+                var newRowHtml = `
+                                        <tr>
+                                        <td><textarea class="form-control question" required></textarea></td>
+                                        <td><input type="text" class="form-control optionA" required></td>
+                                        <td><input type="text" class="form-control optionB" required></td>
+                                        <td><input type="text" class="form-control optionC" required></td>
+                                        <td><input type="text" class="form-control optionD" required></td>
+                                        <td><select class="form-select correctOptionDropdown"><option value="">Select Correct Option</option></select></td>
+                                                <td><button type="button" class="btn btn-danger deleteRowBtn">@Localizer["Delete"]</button></td>
+                                        </tr>
+                                    `;
+                $('#questionsTable tbody').append(newRowHtml);
+
+                var questionsCount = 0; // Initialize questionCount variable
+                $('#questionsTable tbody tr').each(function () {
+                    questionsCount++;
+                    $('#QuestionCount').val(questionsCount);
+                });
+            });
+
+            // Dynamically populate the correct option dropdown based on the filled options
+            $('#questionsTable tbody tr').each(function (index) {
+                // Get the question corresponding to this row
+                var question = questionData[index];
+                if (!question) return; // Skip if question data is not available
+
+                // Get the correct option dropdown in this row
+                var correctOptionDropdown = $(this).find('.correctOptionDropdown');
+
+                // Clear existing options
+                correctOptionDropdown.empty();
+
+                // Populate options based on the options stored in questionData
+                question.options.forEach(function (option) {
+                    correctOptionDropdown.append($('<option>', {
+                        value: option,
+                        text: option
+                    }));
+                });
+
+                // Set the selected option
+                correctOptionDropdown.val(question.correctOption);
+            });
+
+
+            // Handle change event of the correct option dropdown
+            $('#questionsTable').on('change', '.correctOptionDropdown', function () {
+                var correctOption = $(this).val();
+                $(this).closest('tr').find('.correctOption').val(correctOption);
+            });
+
+
+            // Save exam button click event
+            $('#btnEditExam').click(function () {
+                // Validate all fields before saving
+
+                var isValid = validateFields();
+                if (!isValid) {
+                    //alert('Please fill in all fields before adding a new row.');
+                    $('#sizedModalSm .modal-body').html('<p class="mb-0 text-danger">@Localizer["PleaseFillAllQuestion"]</p>');
+                    $('#sizedModalSm').modal('show');
+                    return;
+                }
+
+                if (!validateExamFields()) {
+                    return;
+                }
+
+                if (!validateFields()) {
+                    //alert('Please fill in all question & answer fields before saving.');
+                    $('#sizedModalSm .modal-body').html('<p class="mb-0 text-danger">@Localizer["PleaseFillAllQuestion"]</p>');
+                    $('#sizedModalSm').modal('show');
+                    return;
+                }
+
+                var qCount = $('#QuestionCount').val();
+                if (qCount < 3) {
+                    $('#sizedModalSm .modal-body').html('<p class="mb-0 text-danger">@Localizer["Atleast3QuestionsAreRequired"]</p>');
+                    $('#sizedModalSm').modal('show');
+                    return;
+                }
+
+                // Serialize the data from table rows
+                var questionsData = [];
+                var questionsCount = 0; // Initialize questionCount variable
+                $('#questionsTable tbody tr').each(function () {
+                    var question = $(this).find('.question').val().trim();
+                    var optionA = $(this).find('.optionA').val().trim();
+                    var optionB = $(this).find('.optionB').val().trim();
+                    var optionC = $(this).find('.optionC').val().trim();
+                    var optionD = $(this).find('.optionD').val().trim();
+                    var correctOption = $(this).find('.correctOptionDropdown').val();
+
+                    // Construct the options array
+                    var options = [optionA, optionB, optionC, optionD];
+
+                    // Construct the question object
+                    var questionObject = {
+                        Question: question,
+                        Options: options,
+                        CorrectOption: correctOption
+                    };
+
+                    questionsData.push(questionObject);
+                    questionsCount++;
+                });
+
+                // Additional fields data
+                var examName = $('#ExamName').val();
+                var duration = $('#Duration').val();
+                var level = $('#AccessLevel').val();
+                var courseId = $('#CourseId').val();
+                var passPercentage = $('#PassPercentage').val();
+                var accessLevel = $('#AccessLevel').val();
+                var id = $('#Id').val();
+                var active = $('#Active').prop('checked');
+
+                // Combine questions data with additional fields
+                var examData = {
+                    id: id,
+                    examName: examName,
+                    courseId: courseId,
+                    questionCount: questionsCount,
+                    passPercentage: passPercentage,
+                    accessLevel: accessLevel,
+                    duration: duration,
+                    questions: questionsData,
+                    active: active
+                };
+
+
+                // Send the data to the server using AJAX
+                $.ajax({
+                    url: '@Url.Action("EditExam", "Exam")',
+                    type: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify(examData),
+                    success: function (response) {
+                        // Handle success response if needed
+                        window.location.href = '/exam';
+                    },
+                    error: function (xhr, status, error) {
+                        $('#sizedModalSm .modal-body').html('<p class="mb-0 text-danger">' + error + '</p>');
+                        $('#sizedModalSm').modal('show');
+                    }
+                });
+            });
+
+            // Function to validate all fields
+            function validateFields() {
+                var isValid = true;
+                $('#questionsTable input').each(function () {
+                    if (!$(this).val()) {
+                        isValid = false;
+                        return false; // Exit the loop early if any field is empty
+                    }
+                });
+                return isValid;
+            }
+
+            // Delete row button click event
+            $('#questionsTable').on('click', '.deleteRowBtn', function () {
+                $(this).closest('tr').remove();
+
+                var questionsCount = 0; // Initialize questionCount variable
+                $('#questionsTable tbody tr').each(function () {
+                    questionsCount++;
+                    $('#QuestionCount').val(questionsCount);
+                });
+                if (questionsCount == 0) {
+                    $('#QuestionCount').val(questionsCount);
+                }
+            });
+
+            //Validate exam controls
+            function validateExamFields() {
+                var isValid = true;
+                // Check if CourseId is not selected
+                if ($("#CourseId").val() === "0") {
+                    // Set error message in the span with class 'text-danger' and 'data-valmsg-for' attribute set to 'CourseId'
+                    $("span[data-valmsg-for='CourseId']").text('@Localizer["SelectCourse"]').addClass("field-validation-error").removeClass("field-validation-valid");
+                    isValid = false;
+                } else {
+                    // Clear any existing error message for CourseId
+                    $("span[data-valmsg-for='CourseId']").text("").addClass("field-validation-valid").removeClass("field-validation-error");
+                }
+
+                if ($("#ExamName").val() === "") {
+                    // Set error message in the span with class 'text-danger' and 'data-valmsg-for' attribute set to 'CourseId'
+                    $("span[data-valmsg-for='ExamName']").text('@Localizer["EnterExamName"]').addClass("field-validation-error").removeClass("field-validation-valid");
+                    isValid = false;
+                } else {
+                    // Clear any existing error message for CourseId
+                    $("span[data-valmsg-for='ExamName']").text("").addClass("field-validation-valid").removeClass("field-validation-error");
+                }
+
+                if ($("#PassPercentage").val() === "") {
+                    // Set error message in the span with class 'text-danger' and 'data-valmsg-for' attribute set to 'CourseId'
+                    $("span[data-valmsg-for='PassPercentage']").text('@Localizer["EnterPassPercentage"]').addClass("field-validation-error").removeClass("field-validation-valid");
+                    isValid = false;
+                } else {
+                    // Clear any existing error message for CourseId
+                    $("span[data-valmsg-for='PassPercentage']").text("").addClass("field-validation-valid").removeClass("field-validation-error");
+                }
+
+                if ($("#AccessLevel").val() === "Select") {
+                    // Set error message in the span with class 'text-danger' and 'data-valmsg-for' attribute set to 'CourseId'
+                    $("span[data-valmsg-for='AccessLevel']").text('@Localizer["SelectAccessLevel"]').addClass("field-validation-error").removeClass("field-validation-valid");
+                    isValid = false;
+                } else {
+                    // Clear any existing error message for CourseId
+                    $("span[data-valmsg-for='AccessLevel']").text("").addClass("field-validation-valid").removeClass("field-validation-error");
+                }
+
+                if ($("#Duration").val() === "") {
+                    // Set error message in the span with class 'text-danger' and 'data-valmsg-for' attribute set to 'CourseId'
+                    $("span[data-valmsg-for='Duration']").text('@Localizer["EnterDuration"]').addClass("field-validation-error").removeClass("field-validation-valid");
+                    isValid = false;
+                } else {
+                    // Clear any existing error message for CourseId
+                    $("span[data-valmsg-for='Duration']").text("").addClass("field-validation-valid").removeClass("field-validation-error");
+                }
+
+                return isValid;
+            }
+
+        });
+
+        function LoadDeptSub(courseId) {
+            $.ajax({
+                url: '@Url.Action("LoadDeptSub", "Exam")',
+                type: 'GET',
+                data: { courseId: courseId },
+                success: function (response) {
+                    $('#txtDeptName').val(response.deptName);
+                    $('#txtSubName').val(response.subName);
+                },
+                error: function (xhr, status, error) {
+                    console.error(xhr.responseText);
+                }
+            });
+        }
+
+        // Attach event listener to Option A input field
+        $('#questionsTable').on('input', '.optionA', function () {
+            var optionA = $(this).val().trim();
+
+            var optionB = $(this).closest('tr').find('.optionB');
+            var optionC = $(this).closest('tr').find('.optionC');
+            var optionD = $(this).closest('tr').find('.optionD');
+
+            var correctOptionDropdown = $(this).closest('tr').find('.correctOptionDropdown');
+
+            // Clear existing options
+            correctOptionDropdown.empty();
+
+            // Add an option to the correct option dropdown if Option A is filled
+            if (optionA !== '') {
+                correctOptionDropdown.append($('<option>', {
+                    value: $(this).val().trim(),
+                    text: $(this).val().trim()
+                }));
+            }
+            if ($(optionB).val().trim() !== '') {
+                correctOptionDropdown.append($('<option>', {
+                    value: $(optionB).val().trim(),
+                    text: $(optionB).val().trim()
+                }));
+            }
+            if ($(optionC).val().trim() !== '') {
+                correctOptionDropdown.append($('<option>', {
+                    value: $(optionC).val().trim(),
+                    text: $(optionC).val().trim()
+                }));
+            }
+            if ($(optionD).val().trim() !== '') {
+                correctOptionDropdown.append($('<option>', {
+                    value: $(optionD).val().trim(),
+                    text: $(optionD).val().trim()
+                }));
+            }
+        });
+
+        // Attach event listener to Option B input field
+        $('#questionsTable').on('input', '.optionB', function () {
+            var optionB = $(this).val().trim();
+            var optionA = $(this).closest('tr').find('.optionA');
+            var optionC = $(this).closest('tr').find('.optionC');
+            var optionD = $(this).closest('tr').find('.optionD');
+
+            var correctOptionDropdown = $(this).closest('tr').find('.correctOptionDropdown');
+
+            // Clear existing options
+            correctOptionDropdown.empty();
+
+            if ($(optionA).val().trim() !== '') {
+                correctOptionDropdown.append($('<option>', {
+                    value: $(optionA).val().trim(),
+                    text: $(optionA).val().trim()
+                }));
+            }
+            if (optionB !== '') {
+                correctOptionDropdown.append($('<option>', {
+                    value: $(this).val().trim(),
+                    text: $(this).val().trim()
+                }));
+            }
+            if ($(optionC).val().trim() !== '') {
+                correctOptionDropdown.append($('<option>', {
+                    value: $(optionC).val().trim(),
+                    text: $(optionC).val().trim()
+                }));
+            }
+            if ($(optionD).val().trim() !== '') {
+                correctOptionDropdown.append($('<option>', {
+                    value: $(optionD).val().trim(),
+                    text: $(optionD).val().trim()
+                }));
+            }
+        });
+
+        // Attach event listener to Option C input field
+        $('#questionsTable').on('input', '.optionC', function () {
+            var optionC = $(this).val().trim();
+            var optionA = $(this).closest('tr').find('.optionA');
+            var optionB = $(this).closest('tr').find('.optionB');
+            var optionD = $(this).closest('tr').find('.optionD');
+
+            var correctOptionDropdown = $(this).closest('tr').find('.correctOptionDropdown');
+
+            // Clear existing options
+            correctOptionDropdown.empty();
+
+            if ($(optionA).val().trim() !== '') {
+                correctOptionDropdown.append($('<option>', {
+                    value: $(optionA).val().trim(),
+                    text: $(optionA).val().trim()
+                }));
+            }
+            if ($(optionB).val().trim() !== '') {
+                correctOptionDropdown.append($('<option>', {
+                    value: $(optionB).val().trim(),
+                    text: $(optionB).val().trim()
+                }));
+            }
+            if (optionC !== '') {
+                correctOptionDropdown.append($('<option>', {
+                    value: $(this).val().trim(),
+                    text: $(this).val().trim()
+                }));
+            }
+            if ($(optionD).val().trim() !== '') {
+                correctOptionDropdown.append($('<option>', {
+                    value: $(optionD).val().trim(),
+                    text: $(optionD).val().trim()
+                }));
+            }
+        });
+
+        // Attach event listener to Option D input field
+        $('#questionsTable').on('input', '.optionD', function () {
+            var optionD = $(this).val().trim();
+            var optionA = $(this).closest('tr').find('.optionA');
+            var optionB = $(this).closest('tr').find('.optionB');
+            var optionC = $(this).closest('tr').find('.optionC');
+
+            var correctOptionDropdown = $(this).closest('tr').find('.correctOptionDropdown');
+
+            // Clear existing options
+            correctOptionDropdown.empty();
+
+            if ($(optionA).val().trim() !== '') {
+                correctOptionDropdown.append($('<option>', {
+                    value: $(optionA).val().trim(),
+                    text: $(optionA).val().trim()
+                }));
+            }
+            if ($(optionB).val().trim() !== '') {
+                correctOptionDropdown.append($('<option>', {
+                    value: $(optionB).val().trim(),
+                    text: $(optionB).val().trim()
+                }));
+            }
+            if ($(optionC).val().trim() !== '') {
+                correctOptionDropdown.append($('<option>', {
+                    value: $(optionC).val().trim(),
+                    text: $(optionC).val().trim()
+                }));
+            }
+            if (optionD !== '') {
+                correctOptionDropdown.append($('<option>', {
+                    value: $(this).val().trim(),
+                    text: $(this).val().trim()
+                }));
+            }
+        });
+    </script>
+}
+

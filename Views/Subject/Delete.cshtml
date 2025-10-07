@@ -1,0 +1,73 @@
+﻿@model XPertWebApp.Models.Subject
+
+@{
+    ViewData["Title"] = "Delete Subject";
+}
+
+<div class="container-fluid p-0">
+    <h1 class="h3 mb-3"><strong>@Localizer["DeleteSubject"]</strong></h1>
+    <div class="row">
+        <div class="col-12 col-xl-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title">@Localizer["SubjectForm"]</h5>
+                    <h6 class="card-subtitle text-muted"><strong class="text-danger">@Localizer["DeleteThisSubject"]</strong></h6>
+                </div>
+                <div class="card-body">
+                    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                    <div class="mb-3">
+                        <label asp-for="Name" class="form-label"></label>
+                        <input asp-for="Name" class="form-control" placeholder="@Localizer["DisabledInput"]" disabled>
+                        <span asp-validation-for="Name" class="text-danger"></span>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="Description" class="form-label"></label>
+                        <textarea asp-for="Description" class="form-control" placeholder="@Localizer["DisabledInput"]" rows="4" disabled></textarea>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Active" class="form-label"></label><br />
+                        <label class="form-label">@Html.DisplayFor(model => model.Active)</label>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="CreatedBy" class="form-label"></label>
+                        <input value="@(ViewBag.CreatedByName)" class="form-control" placeholder="@Localizer["DisabledInput"]" disabled>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="CreatedDate" class="form-label"></label>
+                        <input asp-for="CreatedDate" class="form-control" placeholder="@Localizer["DisabledInput"]" disabled>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="ModifiedBy" class="form-label"></label>
+                        <input value="@(ViewBag.ModifiedByName)" class="form-control" placeholder="@Localizer["NoData"]" disabled>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="ModifiedDate" class="form-label"></label>
+                        <input asp-for="ModifiedDate" class="form-control" placeholder="@Localizer["NoData"]" disabled>
+                    </div>
+                    @* <form asp-action="Delete">
+                        <div class="mb-3">
+                            <label class="form-label">Reason for deletion:</label>
+                            <textarea class="form-control" placeholder="Enter Reason" ></textarea>
+                        </div>
+                        <input type="hidden" asp-for="Id" />
+                        <input class="btn btn-danger me-md-2" type="submit" value="Delete" />
+                        <button class="btn btn-primary" type="button" onclick="location.href='@Url.Action("Index", "Subject")'">Cancel</button>
+                    </form> *@
+                    <form asp-action="Delete" asp-route-id="@Model?.Id" method="post">
+                        <div class="mb-3">
+                            <label class="form-label">@Localizer["ReasonForDeletion"]</label>
+                            <textarea class="form-control" name="DeletionReason" placeholder="@Localizer["EnterReason"]" required maxlength="64"></textarea>
+                            <!-- Add the 'required' attribute for client-side validation -->
+                            <span asp-validation-for="DeletionReason" class="text-danger"></span>
+                            <!-- Display validation error message -->
+                        </div>
+                        <input type="submit" value="@Localizer["Delete"]" class="btn btn-danger me-md-2" />
+                        <a href="@Url.Action("Index", "Subject")" class="btn btn-primary">@Localizer["Cancel"]</a>
+                    </form>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

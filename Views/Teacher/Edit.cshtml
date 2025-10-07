@@ -1,0 +1,218 @@
+﻿@model XPertWebApp.Models.TeacherUser
+
+@{
+    ViewData["Title"] = "Edit Teacher";
+}
+
+<div class="container-fluid p-0">
+    <h1 class="h3 mb-3"><strong>@Localizer["EditTeacher"]</strong></h1>
+    <form asp-action="Edit">
+        <div class="row">
+            <div class="col-12 col-xl-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="card-title">@Localizer["TeacherForm"]</h5>
+                        <h6 class="card-subtitle text-muted">@Localizer["ToEditTeacher"]</h6>
+                    </div>
+                    <div class="card-body">
+
+                        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                        <input type="hidden" asp-for="User.Id" />
+                        <div class="mb-3">
+                            <label asp-for="User.FirstName" class="form-label"></label>
+                            <input asp-for="User.FirstName" class="form-control" placeholder="@Localizer["Input"] @Html.DisplayNameFor(model => model.User.FirstName)" fdprocessedid="d5b3tj">
+                            <span asp-validation-for="User.FirstName" class="text-danger"></span>
+                        </div>
+                        <div class="mb-3">
+                            <label asp-for="User.LastName" class="form-label"></label>
+                            <input asp-for="User.LastName" class="form-control" placeholder="@Localizer["Input"] @Html.DisplayNameFor(model => model.User.LastName)" fdprocessedid="d5b3tj">
+                            <span asp-validation-for="User.LastName" class="text-danger"></span>
+                        </div>
+                        <div class="mb-3">
+                            <label asp-for="User.DisplayName" class="form-label"></label>
+                            <input asp-for="User.DisplayName" class="form-control" placeholder="@Localizer["Input"] @Html.DisplayNameFor(model => model.User.DisplayName)" fdprocessedid="d5b3tj">
+                            <span asp-validation-for="User.DisplayName" class="text-danger"></span>
+                        </div>
+                        <div class="mb-3">
+                            <label asp-for="User.Email" class="form-label"></label>
+                            <input asp-for="User.Email" class="form-control" placeholder="@Localizer["Input"] @Html.DisplayNameFor(model => model.User.Email)" fdprocessedid="d5b3tj">
+                            <span asp-validation-for="User.Email" class="text-danger"></span>
+                        </div>
+                        <div class="mb-3">
+                            <label asp-for="User.Phone" class="form-label"></label>
+                            <input asp-for="User.Phone" class="form-control" placeholder="@Localizer["Input"] @Html.DisplayNameFor(model => model.User.Phone)" fdprocessedid="d5b3tj">
+                            <span asp-validation-for="User.Phone" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="User.Active" class="form-label"></label><br />
+                            <label class="switch"><input type="checkbox" asp-for="User.Active"><span class="slider round"></span></label>
+                        </div>
+                        <input class="btn btn-primary me-md-2" type="submit" value="@Localizer["Edit"]" />
+                        <button class="btn btn-primary" type="button" onclick="location.href='@Url.Action("Index", "Teacher")'">@Localizer["Cancel"]</button>
+                        <input type="hidden" id="SelectedSubjectId" name="SelectedSubjectId" asp-for="SelectedSubjectId" />
+                        <input type="hidden" id="SelectedDepartmentId" name="SelectedDepartmentId" asp-for="SelectedDepartmentId" />
+
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12 col-xl-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="card-title"> </h5>
+                        <h6 class="card-subtitle text-muted"> </h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label class="form-label">@Html.DisplayNameFor(model => model.SelectedDepartmentId)</label>
+                            <ul class="list-group list-group-scroll">
+                                @foreach (var item in ViewBag.DepartmentList)
+                                {
+                                    <li class="list-group-item">
+                                        @{
+                                            bool isChecked = ViewBag.SelectedDepartmentId != null && ViewBag.SelectedDepartmentId.Contains(int.Parse(item.Value));
+                                        }
+                                        <input class="form-check-input me-1" type="checkbox" name="DepartmentId" value="@item.Value" aria-label="..." @(isChecked ? "checked" : "")>
+                                        @item.Text
+                                    </li>
+                                }
+                            </ul>
+                            <span asp-validation-for="SelectedDepartmentId" class="text-danger"></span>
+
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">@Html.DisplayNameFor(model => model.SelectedSubjectId)</label>
+                            <ul class="list-group list-group-scroll">
+                                @foreach (var item in ViewBag.SubjectList)
+                                {
+                                    <li class="list-group-item">
+                                        @{
+                                            bool isChecked = ViewBag.SelectedSubjectId != null && ViewBag.SelectedSubjectId.Contains(int.Parse(item.Value));
+                                        }
+                                        <input class="form-check-input me-1" type="checkbox" name="SubjectId" value="@item.Value" aria-label="..." @(isChecked ? "checked" : "")>
+                                        @item.Text
+                                    </li>
+                                }
+                            </ul>
+                            <span asp-validation-for="SelectedSubjectId" class="text-danger"></span>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+
+    @*  <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            var checkboxes = document.querySelectorAll('input[name="DepartmentId"]');
+            checkboxes.forEach(function (checkbox) {
+                checkbox.addEventListener('change', function () {
+                    updateSelectedDepartment();
+                });
+            });
+
+            function updateSelectedDepartment() {
+                var selectedDepartmentIds = [];
+                checkboxes.forEach(function (checkbox) {
+                    if (checkbox.checked) {
+                        selectedDepartmentIds.push(checkbox.value);
+                    }
+                });
+
+                // Set the value of the input field
+                $("#SelectedDepartmentId").val(selectedDepartmentIds.length > 0 ? selectedDepartmentIds.join(',') : '');
+            }
+
+            updateSelectedDepartment();
+        });
+    </script> *@
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+
+            var selectedDepartmentIds = $("#SelectedDepartmentId").val();
+            if (selectedDepartmentIds && selectedDepartmentIds.length > 0) {
+                selectedDepartmentIds = selectedDepartmentIds.split(',');
+                selectedDepartmentIds.forEach(function (id) {
+                    var checkbox = document.querySelector('input[name="DepartmentId"][value="' + id + '"]');
+                    if (checkbox) {
+                        checkbox.checked = true;
+                    }
+                });
+            }
+        });
+
+        document.addEventListener('DOMContentLoaded', function () {
+            var selectedSubjectIds = $("#SelectedSubjectId").val();
+            if (selectedSubjectIds && selectedSubjectIds.length > 0) {
+                selectedSubjectIds = selectedSubjectIds.split(',');
+                selectedSubjectIds.forEach(function (id) {
+                    var checkbox = document.querySelector('input[name="SubjectId"][value="' + id + '"]');
+                    if (checkbox) {
+                        checkbox.checked = true;
+                    }
+                });
+            }
+        });
+    </script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            var checkboxes = document.querySelectorAll('input[name="DepartmentId"]');
+            checkboxes.forEach(function (checkbox) {
+                checkbox.addEventListener('change', function () {
+                    updateSelectedDepartment();
+                });
+            });
+
+            function updateSelectedDepartment() {
+                var selectedDepartmentIds = [];
+                checkboxes.forEach(function (checkbox) {
+                    if (checkbox.checked) {
+                        selectedDepartmentIds.push(checkbox.value);
+                    }
+                });
+
+                // Set the value of the input field
+                $("#SelectedDepartmentId").val(selectedDepartmentIds.length > 0 ? selectedDepartmentIds.join(',') : '');
+            }
+
+            updateSelectedDepartment();
+
+        });
+
+        document.addEventListener('DOMContentLoaded', function () {
+            var checkboxes = document.querySelectorAll('input[name="SubjectId"]');
+            checkboxes.forEach(function (checkbox) {
+                checkbox.addEventListener('change', function () {
+                    updateSelectedSubjects();
+                });
+            });
+
+            function updateSelectedSubjects() {
+                var selectedSubjectIds = [];
+                checkboxes.forEach(function (checkbox) {
+                    if (checkbox.checked) {
+                        selectedSubjectIds.push(checkbox.value);
+                    }
+                });
+
+                // Set the value of the input field
+                $("#SelectedSubjectId").val(selectedSubjectIds.length > 0 ? selectedSubjectIds.join(',') : '');
+            }
+
+            updateSelectedSubjects();
+        });
+    </script>
+
+}

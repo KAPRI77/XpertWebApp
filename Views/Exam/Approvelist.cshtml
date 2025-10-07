@@ -1,0 +1,121 @@
+﻿@model IEnumerable<XPertWebApp.Models.SetExam>
+
+@{
+    ViewData["Title"] = "Approve Exam";
+}
+
+
+<div class="container-fluid p-0">
+
+    <h1 class="h3 mb-3"><strong>@Localizer["ApproveExam"]</strong></h1>
+
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                </div>
+                <div class="card-body">
+                    <table id="datatables-reponsive" class="table table-striped" style="width:100%">
+                        <thead>
+                            <tr>
+                                <th>@Html.DisplayNameFor(model => model.ExamName)</th>
+                                <th>@Html.DisplayNameFor(model => model.Course.CourseName)</th>
+                                <th>@Html.DisplayNameFor(model => model.AccessLevel)</th>
+                                <th>@Html.DisplayNameFor(model => model.QuestionCount)</th>
+                                <th>@Html.DisplayNameFor(model => model.PassPercentage)</th>
+                                <th>@Html.DisplayNameFor(model => model.Active)</th>
+                                <th>@Html.DisplayNameFor(model => model.IsApproved)</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model)
+                            {
+                                <tr>
+                                    <td> @Html.DisplayFor(modelItem => item.ExamName)</td>
+                                    <td> @Html.DisplayFor(modelItem => item.Course.CourseName)</td>
+                                    <td> @Html.DisplayFor(modelItem => item.AccessLevel)</td>
+                                    <td> @Html.DisplayFor(modelItem => item.QuestionCount)</td>
+                                    <td> @Html.DisplayFor(modelItem => item.PassPercentage)</td>
+                                    <td>
+                                        @if (item.Active)
+                                        {
+                                            <text>True</text>
+                                        }
+                                        else
+                                        {
+                                            <text>False</text>
+                                        }
+                                    </td>
+                                    <td>
+                                        @if (item.IsApproved == true)
+                                        {
+                                            <text>True</text>
+                                        }
+                                        else
+                                        {
+                                            <text>False</text>
+                                        }
+                                    </td>
+                                    <td>
+                                        <a asp-action="Approve" asp-route-id="@item.Id">@Localizer["Approve"]</a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+@section Scripts {
+
+    <script src="~/js/datatables.js"></script>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            // Get the user's language preference
+            var userLanguage = extractLanguageFromUrl();
+
+            // Define language settings based on user's language preference
+            var languageSettings = {};
+            if (userLanguage === 'es') { // Spanish language preference
+                languageSettings = {
+                    "search": "Buscar:",
+                    "paginate": {
+                        "previous": "Anterior",
+                        "next": "Siguiente",
+                        "showing": "Mostrando"
+                    },
+                    "info": "Mostrando _START_ a _END_ de _TOTAL_ registros",
+                    "lengthMenu": "Mostrar _MENU_ registros"
+                };
+            } else { // Default or other language preference (e.g., English)
+                // Default language settings
+            }
+
+            // Datatables Responsive
+            $("#datatables-reponsive").DataTable({
+                responsive: true,
+                order: [[7, 'desc']],
+                language: languageSettings // Pass the language settings to the DataTable
+            });
+        });
+
+        // Function to extract language code from URL
+        function extractLanguageFromUrl() {
+            // Get the current URL
+            var url = window.location.href;
+            // Split the URL by '/' and get the second segment
+            var segments = url.split('/');
+            if (segments.length >= 2) {
+                // The language code is the second segment
+                return segments[3];
+            }
+            // Default to 'en' if no language code is found
+            return 'en';
+        }
+       
+    </script>
+}

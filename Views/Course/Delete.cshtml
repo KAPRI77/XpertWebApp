@@ -1,0 +1,302 @@
+﻿@model XPertWebApp.Models.Course
+
+@{
+    ViewData["Title"] = "Delete Course";
+}
+<div class="container-fluid p-0">
+    <h1 class="h3 mb-3"><strong>@Localizer["DeleteCourse"]</strong></h1>
+    <div class="row">
+        <div class="col-12 col-xl-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title">@Localizer["CourseForm"]</h5>
+                    <h6 class="card-subtitle text-muted"><strong class="text-danger">@Localizer["DeleteThisCourse"]</strong></h6>
+                </div>
+                <div class="card-body">
+                    @*<input type="hidden" asp-for="Id" />*@
+                    <div class="mb-3">
+                        <label asp-for="DepartmentId" class="form-label"></label>
+                        <select asp-for="DepartmentId" class="form-select" asp-items="ViewBag.DepartmentList" disabled>
+                            <option value="0">Select</option>
+                        </select>
+                        <span asp-validation-for="DepartmentId" class="text-danger"></span>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="SubjectId" class="form-label"></label>
+                        <select asp-for="SubjectId" class="form-select" asp-items="ViewBag.SubjectList" disabled>
+                            <option value="0">Select</option>
+                        </select>
+                        <span asp-validation-for="SubjectId" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="CourseId" class="form-label"></label>
+                        <input asp-for="CourseId" class="form-control" placeholder="@Localizer["DisabledInput"]" disabled>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="CourseName" class="form-label"></label>
+                        <input asp-for="CourseName" class="form-control" placeholder="@Localizer["DisabledInput"]" disabled>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-xl-6">
+            <div class="card">
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label asp-for="Description" class="form-label"></label>
+                        <textarea asp-for="Description" class="form-control" placeholder="@Localizer["DisabledInput"]" rows="4" disabled></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="Duration" class="form-label"></label>
+                        <input asp-for="Duration" class="form-control" placeholder="@Localizer["DisabledInput"]" disabled>
+                        <span asp-validation-for="Duration" class="text-danger"></span>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="CreditPoints" class="form-label"></label>
+                        <input asp-for="CreditPoints" class="form-control" placeholder="@Localizer["DisabledInput"]" disabled>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="Active" class="form-label"></label><br />
+                        <label class="form-label">@Html.DisplayFor(model => model.Active)</label>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-xl-12">
+            <div class="card">
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label class="form-label">@Html.DisplayNameFor(model => model.CourseTypeId)</label>
+                        <select asp-for="CourseTypeId" class="form-select" asp-items="ViewBag.CourseTypeList" disabled>
+                            <option value="0">Select</option>
+                        </select>
+                    </div>
+                    <div class="mb-3" id="dvtxtArea">
+                         <label asp-for="TextData" class="form-label"></label>
+ 			@* <textarea asp-for="TextData" class="form-control tarea-scroll" rows="2" placeholder="Input @Html.DisplayNameFor(model => model.TextData)"></textarea> *@
+                            <div class="clearfix">
+                                <div id="quill-toolbar">
+                                    <span class="ql-formats">
+                                        <select class="ql-font"></select>
+                                        <select class="ql-size"></select>
+                                    </span>
+                                    <span class="ql-formats">
+                                        <button class="ql-bold"></button>
+                                        <button class="ql-italic"></button>
+                                        <button class="ql-underline"></button>
+                                        <button class="ql-strike"></button>
+                                    </span>
+                                    <span class="ql-formats">
+                                        <select class="ql-color"></select>
+                                        <select class="ql-background"></select>
+                                    </span>
+                                    <span class="ql-formats">
+                                        <button class="ql-script" value="sub"></button>
+                                        <button class="ql-script" value="super"></button>
+                                    </span>
+                                    <span class="ql-formats">
+                                        <button class="ql-header" value="1"></button>
+                                        <button class="ql-header" value="2"></button>
+                                        <button class="ql-blockquote"></button>
+                                        <button class="ql-code-block"></button>
+                                    </span>
+                                    <span class="ql-formats">
+                                        <button class="ql-list" value="ordered"></button>
+                                        <button class="ql-list" value="bullet"></button>
+                                        <button class="ql-indent" value="-1"></button>
+                                        <button class="ql-indent" value="+1"></button>
+                                    </span>
+                                    <span class="ql-formats">
+                                        <button class="ql-direction" value="rtl"></button>
+                                        <select class="ql-align"></select>
+                                    </span>
+                                    <span class="ql-formats">
+                                        <button class="ql-link"></button>
+                                        <button class="ql-image"></button>
+                                        <button class="ql-video"></button>
+                                    </span>
+                                    <span class="ql-formats">
+                                        <button class="ql-clean"></button>
+                                    </span>
+                                </div>
+                                <div id="quill-editor"></div>
+                            </div>
+                            <input type="hidden" asp-for="TextData" name="TextData" />
+                            <span asp-validation-for="TextData" class="text-danger"></span>
+                        </div>
+                    <div class="mb-3" id="dvBlogUrl">
+                        <label asp-for="BlogUrl" class="form-label"></label>
+                        <input asp-for="BlogUrl" type="text" class="form-control" placeholder="@Localizer["DisabledInput"]" id="txtBlogUrl" disabled>
+                        <div id="rssContainer" width="520" height="545">
+                            <!-- The loaded RSS feed will be displayed here -->
+                        </div>
+                    </div>
+                    <div class="mb-3" id="dvVideoUrl">
+                        <label asp-for="VideoUrl" class="form-label"></label>
+                        <input asp-for="VideoUrl" type="text" class="form-control" placeholder="@Localizer["DisabledInput"]" id="VideoUrlValue" disabled>
+                        <iframe height="650" src="" id="abc_frame" class="form-control">
+                        </iframe>
+                    </div>
+                    <div class="mb-3" id="dvFileAudio">
+                        <label asp-for="AudioFileId" class="form-label"></label>
+                        <input type="file" name="audioFile" id="audioFile" class="form-control" accept=".mp3, .wav, .ogg" hidden>
+                        <input type="hidden" id="maxFileSize" value="52428800"> <!-- Max file size in bytes (50 MB) -->
+                        <button type="button" id="uploadAudioButton" class="btn btn-secondary" hidden>Upload Audio</button>
+                        &nbsp;&nbsp; <strong><a id="aPreviewAudio" class="text-primary">Show Preview</a></strong>
+                        <audio id="audioPlayer" controls class="form-control">
+                            <source src="" type="">
+                            Your browser does not support the audio element.
+                        </audio>
+                        <p class="text-info" id="aFilename"></p>
+                    </div>
+                    <div class="mb-3" id="dvFileVideo">
+                        <label asp-for="VideoFileId" class="form-label"></label>
+                        <input type="file" name="videoFile" id="videoFile" class="form-control" accept=".mp4, .webm, .ogg" hidden>
+                        <input type="hidden" id="maxVideoFileSize" value="52428800"> <!-- Max file size in bytes (50 MB) -->
+                        <button type="button" id="uploadVideoButton" class="btn btn-secondary" hidden>Upload Video</button>
+                        &nbsp;&nbsp; <strong><a id="aPreviewVideo" class="text-primary">Show Preview</a></strong>
+                        <video id="videoPlayer" height="550" controls class="form-control">
+                            <source src="" type="">
+                            Your browser does not support the video tag.
+                        </video>
+                        <p class="text-info" id="vFilename"></p>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="CreatedBy" class="form-label"></label>
+                        <input value="@(ViewBag.CreatedByName)" class="form-control" placeholder="@Localizer["DisabledInput"]" disabled>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="CreatedDate" class="form-label"></label>
+                        <input asp-for="CreatedDate" class="form-control" placeholder="@Localizer["DisabledInput"]" disabled>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="ModifiedBy" class="form-label"></label>
+                        <input value="@(ViewBag.ModifiedByName)" class="form-control" placeholder="@Localizer["NoData"]" disabled>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="ModifiedDate" class="form-label"></label>
+                        <input asp-for="ModifiedDate" class="form-control" placeholder="@Localizer["NoData"]" disabled>
+                    </div>
+                   @*  <form asp-action="Delete">
+                        <input type="hidden" asp-for="Id" />
+                        <input class="btn btn-danger me-md-2" type="submit" value="Delete" />
+                        <button class="btn btn-primary" type="button" onclick="location.href='@Url.Action("Index", "Course")'">Cancel</button>
+                    </form> *@
+
+                    <form asp-action="Delete" asp-route-id="@Model?.Id" method="post">
+                        <div class="mb-3">
+                            <label class="form-label">@Localizer["ReasonForDeletion"]</label>
+                            <textarea class="form-control" name="DeletionReason" placeholder="@Localizer["EnterReason"]" required maxlength="64"></textarea>
+                            <!-- Display validation error message -->
+                        </div>
+                        <input type="submit" value="@Localizer["Delete"]" class="btn btn-danger me-md-2" />
+                        <a href="@Url.Action("Index", "Course")" class="btn btn-primary">@Localizer["Cancel"]</a>
+                    </form>
+
+                    <input type="hidden" asp-for="Id" />
+                    <input type="hidden" id="AudioFileId" name="AudioFileId" asp-for="AudioFileId" />
+                    <input type="hidden" id="VideoFileId" name="VideoFileId" asp-for="VideoFileId" />
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="overlay" class="overlay">
+    <div class="spinner-container">
+        <div class="spinner-border text-primary" role="status">
+            <span class="visually-hidden">Loading...</span>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+    <script src="~/js/course.js"></script>
+    <script>
+        var initialContent = '@Html.Raw(Model.TextData)';
+
+        document.addEventListener("DOMContentLoaded", function () {
+            var editor = new Quill("#quill-editor", {
+                modules: {
+                    toolbar: "#quill-toolbar"
+                },
+                theme: "snow",
+                setContents: initialContent,
+            });
+            editor.root.innerHTML = initialContent;
+
+            // Disable the Quill editor
+            editor.disable();
+            //editor.setContents([{ initialContent }]);
+            //editor.setContents(quill.clipboard.convert(initialContent));
+        });
+
+
+    </script>
+
+    <script>
+        $(document).ready(function () {
+            $('#aPreviewAudio').click(function () {
+                // Function to load audio from AJAX
+
+                var courseTypeId = $('#CourseTypeId').val();
+                var audioId = $('#AudioFileId').val();
+
+                showOverlay();
+                // Execute the AJAX request
+                $.ajax({
+                    url: '@Url.Action("LoadAudioData", "Course")',
+                    type: 'GET',
+                    data: { audioId: audioId, courseTypeId: courseTypeId }, // Pass multiple form data values
+                    success: function (response) {
+                        if (response.sendId !== 0) {
+                            $('#audioPlayer').attr('src', response.audioDataURL);
+                            $('#audioPlayer').attr('src', response.ContentType);
+                            $('#aFilename').text(response.FileName);
+                            $('#audioPlayer').show();
+                            hideOverlay();
+                        }
+                    },
+                    error: function (xhr, status, error) {
+                        console.error(error);
+                    }
+                });
+            });
+
+            $('#aPreviewVideo').click(function () {
+                // Function to load audio from AJAX
+
+                var courseTypeId = $('#CourseTypeId').val();
+                var videoId = $('#VideoFileId').val();
+
+                showOverlay();
+                // Execute the AJAX request
+                $.ajax({
+                    url: '@Url.Action("LoadVideoData", "Course")',
+                    type: 'GET',
+                    data: { videoId: videoId, courseTypeId: courseTypeId }, // Pass multiple form data values
+                    success: function (response) {
+                        if (response.sendId !== 0) {
+                            $('#videoPlayer').attr('src', response.videoDataURL);
+                            $('#videoPlayer').attr('src', response.ContentType);
+                            $('#vFilename').text(response.FileName);
+                            $('#videoPlayer').show();
+                            hideOverlay();
+                        }
+                    },
+                    error: function (xhr, status, error) {
+                        console.error(error);
+                    }
+                });
+            });
+        });
+    </script>
+    <script>"use strict"; document.addEventListener('DOMContentLoaded', function () { if (window.hideYTActivated) return; if (typeof YT === 'undefined') { let tag = document.createElement('script'); tag.src = "https://www.youtube.com/iframe_api"; let firstScriptTag = document.getElementsByTagName('script')[0]; firstScriptTag.parentNode.insertBefore(tag, firstScriptTag); } let onYouTubeIframeAPIReadyCallbacks = []; for (let playerWrap of document.querySelectorAll(".hytPlayerWrap")) { let playerFrame = playerWrap.querySelector("iframe"); let onPlayerStateChange = function (event) { if (event.data == YT.PlayerState.ENDED) { playerWrap.classList.add("ended"); } else if (event.data == YT.PlayerState.PAUSED) { playerWrap.classList.add("paused"); } else if (event.data == YT.PlayerState.PLAYING) { playerWrap.classList.remove("ended"); playerWrap.classList.remove("paused"); } }; let player; onYouTubeIframeAPIReadyCallbacks.push(function () { player = new YT.Player(playerFrame, { events: { 'onStateChange': onPlayerStateChange } }); }); playerWrap.addEventListener("click", function () { let playerState = player.getPlayerState(); if (playerState == YT.PlayerState.ENDED) { player.seekTo(0); } else if (playerState == YT.PlayerState.PAUSED) { player.playVideo(); } }); } window.onYouTubeIframeAPIReady = function () { for (let callback of onYouTubeIframeAPIReadyCallbacks) { callback(); } }; window.hideYTActivated = true; });</script>
+}
+

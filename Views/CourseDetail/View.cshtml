@@ -1,0 +1,191 @@
+﻿@model XPertWebApp.Models.CourseDetail
+
+@{
+    ViewData["Title"] = "Course Detail";
+}
+
+<div class="container-fluid p-0">
+    <h1 class="h3 mb-3"><strong>Take the Course</strong></h1>
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title">Course Study</h5>
+                    <h6 class="card-subtitle text-muted">Below course to study & once finished, click "Mark Completed".</h6>
+                </div>
+                <div class="card-body">
+                    <form asp-action="Save">
+                        <div class="row">
+                            <div class="mb-3 col-md-6">
+                                <div class="text-muted"><strong>@Html.DisplayNameFor(model => model.DepartmentName)</strong>@Model.DepartmentName</div>
+                            </div>
+                            <div class="mb-3 col-md-6">
+                                <div class="text-muted"><strong>@Html.DisplayNameFor(model => model.SubjectName)</strong>@Model.SubjectName</div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="mb-3 col-md-6">
+                                <div class="text-muted"><strong>@Html.DisplayNameFor(model => model.Course.Duration): </strong>@Model.Course.Duration</div>
+                            </div>
+                            <div class="mb-3 col-md-6">
+                                <div class="text-muted"><strong>@Html.DisplayNameFor(model => model.Course.CreditPoints): </strong>@Model.Course.CreditPoints</div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="mb-3 col-md-6">
+                                <div class="text-muted"><strong>@Html.DisplayNameFor(model => model.AssignedDate)</strong>@Model.AssignedDate</div>
+                            </div>
+                            <div class="mb-3 col-md-6">
+                                <div class="text-muted"><strong>@Html.DisplayNameFor(model => model.StudentCourse.CompletionDate)</strong>@Model.StudentCourse.CompletionDate</div>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <div class="text-muted"><strong>@Html.DisplayNameFor(model => model.Course.CourseName): </strong>@Model.Course.CourseName</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <div class="text-muted"><strong>@Html.DisplayNameFor(model => model.Course.Description): </strong>@Model.Course.Description</div>
+                        </div>
+
+                        <div class="mb-3" id="dvtxtArea" style="display: none;">
+                            @* <textarea asp-for="Course.TextData" class="form-control" rows="15" placeholder="Input @Html.DisplayNameFor(model => model.Course.TextData)" disabled style="background-color: #ffffff;"></textarea> *@
+                            <div class="clearfix">
+                                
+                                <div id="quill-editor"></div>
+                            </div>
+                        </div>
+                        <div class="mb-3" id="dvBlogUrl" style="display: none;">
+                            <input asp-for="Course.BlogUrl" type="text" class="form-control" placeholder="Input @Html.DisplayNameFor(model => model.Course.BlogUrl)" id="txtBlogUrl" disabled hidden>
+                            <div id="rssContainerDetail" height="545">
+                                <!-- The loaded RSS feed will be displayed here -->
+                            </div>
+                        </div>
+                        <div class="mb-3" id="dvVideoUrl" style="display: none;">
+                            <input asp-for="Course.VideoUrl" type="text" class="form-control" placeholder="Input TextBox" id="VideoUrlValue" disabled hidden>
+                            <iframe height="645" src="" id="abc_frame" class="form-control">
+                            </iframe>
+                        </div>
+                        <div class="mb-3" id="dvFileAudio" style="display: none;">
+                            <audio id="audioPlayer" controls class="form-control">
+                                <source src="@ViewBag.AudioDataURL" type="@ViewBag.AudioType">
+                                Your browser does not support the audio element.
+                            </audio>
+                        </div>
+                        <div class="mb-3" id="dvFileVideo" style="display: none;">
+                            <video id="videoPlayer" width="320" height="640" controls class="form-control">
+                                <source src="@ViewBag.VideoDataURL" type="@ViewBag.VideoType">
+                                Your browser does not support the video tag.
+                            </video>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="StudentCourse.Remarks" class="form-label"></label>
+                            <textarea asp-for="StudentCourse.Remarks" class="form-control" rows="2" placeholder="Input @Html.DisplayNameFor(model => model.StudentCourse.Remarks)"></textarea>
+                        </div>
+                        @if (Model.StudentCourse.CourseStatusId != (int)Constant.CourseStatus.Complete)
+                        {
+                            <button type="submit" class="btn btn-primary">Mark Completed</button>
+                        }
+                        <button class="btn btn-primary" type="button" onclick="location.href='@Url.Action("Index", "StudentCourse")'">Cancel</button>
+                        <input type="hidden" id="CourseTypeId" name="CourseTypeId" asp-for="Course.CourseTypeId" />
+                        <input type="hidden" asp-for="StudentCourse.Id" />
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+    <script>
+        var initialContent = '@Html.Raw(Model.Course.TextData)';
+
+        document.addEventListener("DOMContentLoaded", function () {
+            var editor = new Quill("#quill-editor", {
+                modules: {
+                    toolbar: false
+                },
+                theme: "snow",
+                setContents: initialContent,
+            });
+
+
+            editor.root.innerHTML = initialContent;
+
+            // Disable the Quill editor
+            editor.disable();
+            //editor.setContents([{ initialContent }]);
+            //editor.setContents(quill.clipboard.convert(initialContent));
+        });
+
+    </script>
+
+    <script>
+        $(document).ready(function () {
+            showCourseType($('#CourseTypeId').val());
+
+            //Onload
+            if ($("#txtBlogUrl").val() != '') {
+                loadRssFeed($("#txtBlogUrl").val());
+            }
+
+            if ($("#VideoUrlValue").val() != '') {
+                var param = getUrlParameter($("#VideoUrlValue").val(), 'v');
+                var url = "https://www.youtube.com/embed/" + param;
+                $('#abc_frame').attr('src', url)
+            }
+        });
+
+        function showCourseType(type) {
+            if (type === '1' || type === '6') {
+                $('#dvtxtArea').show();
+            } else if (type === '2') {
+                $('#dvBlogUrl').show();
+            } else if (type === '3') {
+                $('#dvVideoUrl').show();
+            } else if (type === '4') {
+                $('#dvFileAudio').show();
+            } else if (type === '5') {
+                $('#dvFileVideo').show();
+            }
+        }
+
+        function getUrlParameter(url, name) {
+            name = name.replace(/[\[]/, '\\[').replace(/[\]]/, '\\]');
+            var regex = new RegExp('[\\?&]' + name + '=([^&#]*)');
+            var results = regex.exec(url);
+            return results === null ? '' : decodeURIComponent(results[1].replace(/\+/g, ' '));
+        }
+
+        function loadRssFeed(rssUrl) {
+
+            // Clear previous content
+            $('#rssContainerDetail').empty();
+
+            // Fetch and parse the RSS feed
+            $.ajax({
+                url: 'https://api.rss2json.com/v1/api.json',
+                method: 'GET',
+                dataType: 'json',
+                data: {
+                    rss_url: rssUrl
+                },
+                success: function (data) {
+                    // Display each item from the RSS feed
+                    data.items.forEach(function (item) {
+                        $('#rssContainerDetail').append('<div><h3>' + item.title + '</h3><p>' + item.description + '</p></div>');
+                    });
+                },
+                error: function () {
+                    $('#rssContainerDetail').append('<p>Error loading RSS feed.</p>');
+                }
+            });
+        }
+
+    </script>
+}
